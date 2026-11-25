@@ -1,0 +1,13 @@
+pergutnas que devo saber responder:
+    O que eu gostaria que você conseguisse demonstrar na entrevista
+Ao finalizar o projeto, gostaria que você fosse capaz de responder, sem depender do Codex, a perguntas como estas:
+- Por que utilizou Function Calling em vez de apenas RAG?
+- Por que não vetorizou todo o inventário de GPUs?
+- Como os embeddings são gerados e recuperados?
+- Como você identificou e mensurou alucinações?
+- Como determinou que uma arquitetura era superior à outra?
+- Por que não realizou fine-tuning?
+- Quais são os gargalos computacionais da aplicação?
+- Como essa solução poderia evoluir para uma infraestrutura real?
+- Quais limitações você identificou durante os experimentos?
+- O que faria diferente se tivesse mais duas semanas de desenvolvimento?

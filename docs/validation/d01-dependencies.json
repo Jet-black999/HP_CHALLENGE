@@ -1,0 +1,58 @@
+[
+  {
+    "case": "ollama_unreachable",
+    "http_status": 503,
+    "response": {
+      "error": {
+        "code": "model_unavailable",
+        "message": "Ollama or the configured model is unavailable.",
+        "request_id": "535b77bb-a141-4291-9fcb-eb942407f32f"
+      },
+      "session_id": "cd6b7890-6464-47ed-b788-83bc9c128336",
+      "run_id": "3adfc047-8f4c-43a1-bfcf-f7ab192e0850"
+    },
+    "passed": true
+  },
+  {
+    "case": "missing_model",
+    "http_status": 503,
+    "response": {
+      "error": {
+        "code": "model_unavailable",
+        "message": "Ollama or the configured model is unavailable.",
+        "request_id": "cb03276c-cc1a-4cb6-bef1-a6062e641b28"
+      },
+      "session_id": "52fab046-7d67-4611-916d-74b00f3611c7",
+      "run_id": "543ad6e4-98c0-4414-aa60-e4761d1f3949"
+    },
+    "passed": true
+  },
+  {
+    "case": "database_unreachable",
+    "http_status": 503,
+    "response": {
+      "error": {
+        "code": "database_unavailable",
+        "message": "The inventory database is unavailable.",
+        "request_id": "d413b771-23fb-4750-9b14-b81b4983b8a7"
+      },
+      "session_id": "05de150b-3b3c-49c9-a512-eaba7cf664a9",
+      "run_id": "59c02d60-9db6-47ab-8463-252cc7ad79f5"
+    },
+    "passed": true
+  },
+  {
+    "case": "deadline",
+    "http_status": 504,
+    "response": {
+      "error": {
+        "code": "chat_timeout",
+        "message": "The interaction exceeded its deadline.",
+        "request_id": "71f9fb54-7b88-491e-bf18-54d742394ef7"
+      },
+      "session_id": "68cf1285-437f-4baa-9a74-77d007b68a2b",
+      "run_id": "a621a327-bc4d-4f90-8762-d6d837d17db6"
+    },
+    "passed": true
+  }
+]

@@ -1,0 +1,41 @@
+[
+  {
+    "question": "Quais GPUs existem na infraestrutura?",
+    "duration_seconds": 17.679,
+    "intent": {
+      "operation": "list_models",
+      "language": "pt",
+      "model": null,
+      "quantity": null,
+      "min_memory_gb": null,
+      "status": null,
+      "reason": null,
+      "inherited_fields": []
+    },
+    "proposal": {
+      "tool_name": "list_gpu_models",
+      "arguments": {}
+    }
+  },
+  {
+    "question": "Existem duas A100 disponíveis?",
+    "duration_seconds": 10.146,
+    "intent": {
+      "operation": "availability",
+      "language": "pt",
+      "model": "A100",
+      "quantity": 2,
+      "min_memory_gb": null,
+      "status": "AVAILABLE",
+      "reason": null,
+      "inherited_fields": []
+    },
+    "proposal": {
+      "tool_name": "check_availability",
+      "arguments": {
+        "model": "A100",
+        "quantity": 2
+      }
+    }
+  }
+]

@@ -1,0 +1,56 @@
+name: gpu-assistant
+services:
+  db:
+    image: pgvector/pgvector:pg16@sha256:018b4a92e634c3a5715f613dd43497e3d8028ae051be7ba6fd127bcffb0e7957
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-gpu_assistant}
+      POSTGRES_USER: ${POSTGRES_USER:-gpu_assistant}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-local-development-only}
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+  migrate:
+    image: localhost/gpu-assistant-api:0.1.0
+    build: ./backend
+    environment: &backend_environment
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-gpu_assistant}:${POSTGRES_PASSWORD:-local-development-only}@db:5432/${POSTGRES_DB:-gpu_assistant}
+      OLLAMA_BASE_URL: ${OLLAMA_CONTAINER_BASE_URL:-http://host.docker.internal:11434}
+      LLM_MODEL: ${LLM_MODEL:-qwen3:4b-instruct-2507-q4_K_M}
+      LLM_KEEP_ALIVE: ${LLM_KEEP_ALIVE:-2m}
+      CHAT_TIMEOUT_SECONDS: ${CHAT_TIMEOUT_SECONDS:-120}
+      CHAT_MAX_MESSAGE_CHARS: ${CHAT_MAX_MESSAGE_CHARS:-2000}
+      CHAT_HISTORY_MAX_TURNS: ${CHAT_HISTORY_MAX_TURNS:-10}
+      CHAT_HISTORY_MAX_CHARS: ${CHAT_HISTORY_MAX_CHARS:-8000}
+      CHAT_SESSION_TTL_SECONDS: ${CHAT_SESSION_TTL_SECONDS:-1800}
+      CHAT_MAX_SESSIONS: ${CHAT_MAX_SESSIONS:-100}
+      CHAT_MAX_MODEL_CALLS: ${CHAT_MAX_MODEL_CALLS:-3}
+      MAX_TOOL_CALLS: ${MAX_TOOL_CALLS:-6}
+      CORS_ORIGINS: '${CORS_ORIGINS:-["http://localhost:5173"]}' 
+    command: ["sh", "-c", "alembic upgrade head && python -m app.db.seed"]
+    depends_on:
+      db:
+        condition: service_healthy
+  api:
+    image: localhost/gpu-assistant-api:0.1.0
+    build: ./backend
+    environment: *backend_environment
+    ports:
+      - "127.0.0.1:${API_PORT:-8000}:8000"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health', timeout=2)"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+volumes:
+  postgres_data:
