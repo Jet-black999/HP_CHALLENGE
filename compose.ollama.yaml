@@ -6,9 +6,9 @@ services:
       OLLAMA_NUM_PARALLEL: "1"
       OLLAMA_KEEP_ALIVE: "2m"
     ports:
-      - "127.0.0.1:11434:11434"
+      - "127.0.0.1:${OLLAMA_PORT:-11434}:11434"
     volumes:
-      - ./.tools/ollama-models:/root/.ollama/models:z
+      - ${OLLAMA_MODELS_PATH:-./.tools/ollama-models}:/root/.ollama/models:z
   api:
     environment:
       OLLAMA_BASE_URL: http://ollama:11434

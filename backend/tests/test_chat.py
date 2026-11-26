@@ -14,6 +14,7 @@ from app.schemas.chat import AvailabilityEvidence, ChatIntent, ChatRequest, Tool
 from app.schemas.inventory import AvailabilityResponse
 from app.services.chat import ChatService
 from app.services.sessions import Conversation, SessionStore
+from app.services.telemetry import NullTelemetry
 
 
 class ControlledModel:
@@ -76,7 +77,12 @@ def service(model=None, executor=None, **settings):
 def test_chat_http_contract_and_context():
     model, executor = ControlledModel(), ControlledExecutor()
     with TestClient(
-        create_app(Settings(_env_file=None), model_adapter=model, tool_executor=executor)
+        create_app(
+            telemetry_sink=NullTelemetry(),
+            settings=Settings(_env_file=None),
+            model_adapter=model,
+            tool_executor=executor,
+        )
     ) as client:
         first = client.post("/api/v1/chat", json={"message": "Existem duas A100 disponíveis?"})
         assert first.status_code == 200
@@ -110,7 +116,8 @@ def test_chat_http_contract_and_context():
 def test_chat_request_validation(payload):
     with TestClient(
         create_app(
-            Settings(_env_file=None),
+            telemetry_sink=NullTelemetry(),
+            settings=Settings(_env_file=None),
             model_adapter=ControlledModel(),
             tool_executor=ControlledExecutor(),
         )
@@ -121,7 +128,8 @@ def test_chat_request_validation(payload):
 def test_chat_cors_post_and_session_error():
     with TestClient(
         create_app(
-            Settings(_env_file=None),
+            telemetry_sink=NullTelemetry(),
+            settings=Settings(_env_file=None),
             model_adapter=ControlledModel(),
             tool_executor=ControlledExecutor(),
         )
@@ -288,7 +296,10 @@ def test_provider_failure_http_is_sanitized():
     model = ControlledModel(failure=ChatError("model_unavailable", "Model unavailable.", 503))
     with TestClient(
         create_app(
-            Settings(_env_file=None), model_adapter=model, tool_executor=ControlledExecutor()
+            telemetry_sink=NullTelemetry(),
+            settings=Settings(_env_file=None),
+            model_adapter=model,
+            tool_executor=ControlledExecutor(),
         )
     ) as client:
         response = client.post("/api/v1/chat", json={"message": "Existem duas A100 disponíveis?"})

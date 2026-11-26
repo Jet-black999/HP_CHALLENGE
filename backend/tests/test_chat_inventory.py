@@ -9,6 +9,7 @@ from app.db.models import GPUDevice, GPUModel
 from app.db.seed import seed_inventory
 from app.main import create_app
 from app.schemas.chat import ChatIntent
+from app.services.telemetry import NullTelemetry
 
 pytestmark = pytest.mark.integration
 
@@ -62,7 +63,11 @@ def chat_database(database_engine):
 def test_chat_tools_query_real_postgresql(chat_database, message, intent, field, expected):
     url = chat_database.url.render_as_string(hide_password=False)
     with TestClient(
-        create_app(Settings(database_url=url, _env_file=None), model_adapter=IntentModel(intent))
+        create_app(
+            telemetry_sink=NullTelemetry(),
+            settings=Settings(database_url=url, _env_file=None),
+            model_adapter=IntentModel(intent),
+        )
     ) as client:
         response = client.post("/api/v1/chat", json={"message": message})
         assert response.status_code == 200
@@ -87,7 +92,11 @@ def test_chat_requeries_committed_changes_and_switches_model(chat_database):
         )
     try:
         with TestClient(
-            create_app(Settings(database_url=url, _env_file=None), model_adapter=model)
+            create_app(
+                telemetry_sink=NullTelemetry(),
+                settings=Settings(database_url=url, _env_file=None),
+                model_adapter=model,
+            )
         ) as client:
             first = client.post(
                 "/api/v1/chat", json={"message": "Existem duas A100 disponíveis?"}
@@ -127,7 +136,11 @@ def test_future_query_uses_recorded_timestamps(chat_database):
     url = chat_database.url.render_as_string(hide_password=False)
     model = IntentModel(ChatIntent(operation="search", model="A100", reason="future"))
     with TestClient(
-        create_app(Settings(database_url=url, _env_file=None), model_adapter=model)
+        create_app(
+            telemetry_sink=NullTelemetry(),
+            settings=Settings(database_url=url, _env_file=None),
+            model_adapter=model,
+        )
     ) as client:
         data = client.post(
             "/api/v1/chat", json={"message": "Quando as A100 estarão disponíveis?"}

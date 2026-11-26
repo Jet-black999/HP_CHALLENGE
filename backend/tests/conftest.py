@@ -12,6 +12,7 @@ from app.core.config import Settings
 from app.db.seed import seed_inventory
 from app.db.session import build_engine, get_session
 from app.main import create_app
+from app.services.telemetry import NullTelemetry
 
 
 @pytest.fixture(scope="session")
@@ -45,7 +46,7 @@ def db_session(database_engine):
 
 @pytest.fixture()
 def client(db_session):
-    app = create_app(Settings(_env_file=None))
+    app = create_app(telemetry_sink=NullTelemetry(), settings=Settings(_env_file=None))
 
     def override_session():
         yield db_session

@@ -44,22 +44,26 @@ Acceptance: actual local model and PostgreSQL answer supported inventory scenari
 
 ## D02 — usable chat and basic telemetry
 
-- [ ] Build React/TypeScript Matrix Minimalist chat with input, history, loading, error/retry and evidence details; preserve session during navigation.
-- [ ] Connect the real backend, label simulated inventory/local execution, and verify keyboard use and mobile/desktop layouts.
-- [ ] Persist run/tool status, durations, arguments and evidence IDs; collect model counters when exposed, with missing values null.
-- [ ] Distinguish interactive and evaluation origins in telemetry. Dashboard aggregation and the complete benchmark runner belong to D05.
+- [x] Build React/TypeScript Matrix Minimalist chat with input, history, loading, error/retry and evidence details; preserve session during navigation.
+- [x] Connect the real backend, label simulated inventory/local execution, and verify keyboard use and mobile/desktop layouts.
+- [x] Persist run/tool status, durations, arguments and evidence IDs; collect model counters when exposed, with missing values null.
+- [x] Distinguish interactive and evaluation origins in telemetry. Dashboard aggregation and the complete benchmark runner belong to D05.
 
 Acceptance: a browser question receives the actual backend response. Frontend build/typecheck and connected chat smoke check pass. At least one real run has inspectable execution records; no fabricated telemetry is shown.
 
+D02 verified on 25 Nov 2026: 93 backend tests, 13 frontend tests and 2 real Chromium scenarios passed. Trace persistence/restart, unchanged inventory and Compose UI verified. See [D02 verification](D02_VALIDATION.md) and [implementation scope](D02_PLAN.md).
+
 ## D03 — Thursday MVP release candidate
 
-- [ ] Run relevant backend tests, frontend build and an end-to-end demonstration with actual dependencies; repair failures affecting the core path.
-- [ ] Verify setup from a clean database/environment; document exact install/start, model pull, migration/seed and test commands.
-- [ ] Finish README with decisions, sample questions, simulated-state explanation, resource prerequisites, session behavior and limitations.
-- [ ] Prepare a 3–5 minute demo and acceptance checklist mapped to FR01–FR07 plus minimal chat from FR11.
-- [ ] Present the candidate with runnable MVP and verification evidence by 26 Nov. Publication/submission follows user authorization; requesting recruitment feedback is a candidate action.
+- [x] Run relevant backend tests, frontend build and an end-to-end demonstration with actual dependencies; repair failures affecting the core path.
+- [x] Verify setup from a clean database/environment; document exact install/start, model pull, migration/seed and test commands.
+- [x] Finish README with decisions, sample questions, simulated-state explanation, resource prerequisites, session behavior and limitations.
+- [x] Prepare a 3–5 minute demo and acceptance checklist mapped to FR01–FR07 plus minimal chat from FR11.
+- [x] Present the candidate with runnable MVP and verification evidence by 26 Nov. Publication/submission follows user authorization; requesting recruitment feedback is a candidate action.
 
 Acceptance: another developer can follow verified instructions and demonstrate inventory listing, availability, memory filtering, follow-up and unknown-model/error handling. No open defect corrupts inventory facts or prevents the core demonstration. Benchmark percentages, RAG and dashboard are extensions. Record any unmet check explicitly.
+
+D03 verified on 25 Nov 2026: terminal-style UI refinement, 93 backend tests, 16 frontend tests, 13 browser scenarios, 11 real functional cases and two groups of four dependency/recovery checks passed. Isolated setup with fresh package environments/database and preserved original inventory verified. See [D03 validation](D03_VALIDATION.md) and [demo/checklist](DEMO.md). Images/weights were reused; publication remains candidate-controlled.
 
 ## D04 — technical RAG extension
 

@@ -22,7 +22,7 @@ flowchart TD
 ```
 
 ## Implementation status
-D00 inventory foundation and D01 conversational backend are implemented at the workspace root. Commands, results and limitations are recorded in [D00_VALIDATION.md](D00_VALIDATION.md) and [D01_VALIDATION.md](D01_VALIDATION.md). Persisted telemetry, RAG, evaluation and frontend remain planned deliveries.
+D00 inventory, D01 conversational backend, D02 chat/telemetry and D03 MVP revision are implemented at the workspace root. Commands, results and limitations are recorded in [D00_VALIDATION.md](D00_VALIDATION.md), [D01_VALIDATION.md](D01_VALIDATION.md), [D02_VALIDATION.md](D02_VALIDATION.md) and [D03_VALIDATION.md](D03_VALIDATION.md). RAG, comparative evaluation and dashboard remain extensions.
 
 ## Repository layout (target, create progressively)
 ```
@@ -39,13 +39,13 @@ docs/; AGENTS.md; README.md; compose.yaml; .env.example; .gitignore
 Use a small number of modules initially. Keep API -> services -> repositories direction. Agent tools call services, never raw DB or shell. Evaluation can invoke the same agent service with a pinned fixture; don't maintain a second production logic path. Avoid global conversation state; session-specific history is bounded, no reasoning traces or chain-of-thought logged. Session history may be held in memory initially; document reset on restart.
 
 ## Data model
-Only `gpu_models`, `gpu_devices` and Alembic version tracking exist in D01. The remaining tables below are planned; chat sessions currently live in bounded process memory.
+D02 includes inventory, Alembic tracking, `chat_runs`, `tool_calls` and `llm_calls`. Conversation context remains in bounded process memory. Documents/chunks/evaluation tables below are future extensions.
 - `gpu_models(id PK, manufacturer, model UNIQUE, memory_gb CHECK >0)`.
 - `gpu_devices(id PK, model_id FK, identifier UNIQUE, status CHECK, available_from TIMESTAMPTZ NULL, updated_at TIMESTAMPTZ)`.
 - `documents(id PK, title, source_url, revision, checksum, created_at)`.
 - `document_chunks(id PK, document_id FK, chunk_index, content, embedding vector(1024), embedding_model, metadata JSONB, UNIQUE(document_id, chunk_index))`. Document ingest is idempotent by source/revision/checksum; reindex on embedding-model change. Never mix embedding spaces. Start with exact cosine distance, no ANN.
-- `chat_runs(id UUID PK, session_id, mode, model, started_at, duration_ms, status, error_code, prompt_tokens NULL, completion_tokens NULL, generation_duration_ms NULL)`.
-- `tool_calls(id PK, run_id FK, tool_name, arguments JSONB, duration_ms, status, evidence_ids JSONB)`; avoid secrets and raw prompts; per-call model timings can be stored in `llm_calls` if needed for aggregation, including load duration and generation count.
+- `chat_runs(run_id UUID PK, session_id NULL, origin, model, started_at TIMESTAMPTZ, duration_ms, status, outcome NULL, error_code NULL, input_tokens NULL, output_tokens NULL)`.
+- `tool_calls` and `llm_calls`: `id PK, run_id FK, sequence, name, duration_ms, status, arguments JSONB NULL, evidence_ids JSONB`, plus nullable `prompt_eval_count`, `eval_count`, `load_duration_ms`, `prompt_eval_duration_ms`, `eval_duration_ms`. Tool rows use validated arguments/device IDs; model rows use interpretation/selection/correction stages and counters. No raw prompts or conversation text.
 - `evaluation_runs(id UUID PK, mode, fixture_version, dataset_version, model_config JSONB, hardware JSONB, started_at)` and `evaluation_results(id PK, evaluation_run_id FK, case_id, repetition, scores JSONB, trace_id NULL, duration_ms, UNIQUE(evaluation_run_id, case_id, repetition))`. Add tables only when needed; migration and integration tests for each.
 
 ## Initial HTTP API
@@ -58,12 +58,13 @@ Only `gpu_models`, `gpu_devices` and Alembic version tracking exist in D01. The 
 | GET | /api/v1/gpus/summary | Counts by state/model, per-unit VRAM and timestamp. |
 | GET | /api/v1/gpus/availability | Positive quantity plus optional model/min_memory_gb; total, available, can_allocate and eligible identifiers. Implemented in D00. |
 | POST | /api/v1/chat | `{message, session_id?}` -> `{answer, session_id, run_id, evidence[], status}`. Non-streaming MVP; bounded input/history, typed evidence. |
-| GET | /api/v1/metrics/overview | Measured operational aggregates with sample size, period, missing fields null. |
-| GET | /api/v1/evaluations/latest | Benchmark results by mode/category, or explicit not-run state. |
+| GET | /api/v1/telemetry/runs/{run_id} | D02 persisted metadata, 404 missing / 503 unavailable. |
+| GET | /api/v1/metrics/overview | Planned D05: measured operational aggregates with sample size, period, missing fields null. |
+| GET | /api/v1/evaluations/latest | Planned D05: benchmark results by mode/category, or explicit not-run state. |
 
 Response/error contracts: Pydantic schemas, JSON; 422 malformed inputs, 503 dependency unavailable, 504 timeout, generic 500 with request ID; normal conversational clarification/unknown inventory is not a server error. CORS explicit local origins only, bind localhost by default. Never expose DB credentials or raw error internals.
 
-D00 response contracts: all inventory responses include `simulated: true` and timezone-aware `queried_at` (query time). Devices additionally expose `updated_at` and nullable `available_from`. Unknown model -> 404 `unknown_model`; known model with no matches -> 200 with zero counts. API transactions are read-only with repeatable-read isolation. Errors use `{error: {code, message, request_id}}` and `X-Request-ID`; parameter errors -> 422, DB errors -> 503, unexpected errors -> sanitized 500. OpenAPI and README describe implemented responses.
+D00 response contracts: all inventory responses include `simulated: true` and timezone-aware `queried_at` (query time). Devices additionally expose `updated_at` and nullable `available_from`. Unknown model -> 404 `unknown_model`; known model with no matches -> 200 with zero counts. Inventory transactions are read-only with repeatable-read isolation; telemetry writes are separate. Errors use `{error: {code, message, request_id}}` and `X-Request-ID`; parameter errors -> 422, DB errors -> 503, unexpected errors -> sanitized 500. OpenAPI and README describe implemented responses.
 
 ## Agent tools (typed, read-only)
 - `list_gpu_models()` -> canonical models, total per model, memory.
@@ -78,7 +79,7 @@ Tool selection through LlamaIndex FunctionAgent or a minimal bounded LlamaIndex 
 Curate 5–10 short Markdown documents from public NVIDIA/CUDA documentation; original summaries, source URL, version/date, model tags; verify claims before indexing. Prefer simple section-aware chunks initially ~300 tokens, overlap ~50, keep provenance. Use same BGE-M3 model for documents and queries via Ollama, verify length, exact pgvector cosine top-5 with deterministic tie-break, optional metadata filter when explicit. Score is similarity, not calibrated confidence; calibrate any threshold on development cases. Evaluate before adjusting k/chunking. Separate SQL and RAG; do not embed changing GPU counts/status. If embeddings fail, SQL-only MVP remains operational.
 
 ## Deployment and configuration
-Compose PostgreSQL pgvector image pinned to tested compatible tag, backend and later frontend. Ollama on host by default for GPU portability; configurable `OLLAMA_BASE_URL` reachable from backend container (document Linux host-gateway and host binding/firewall; do not expose to public network). Alternative run backend on host and use localhost. The optional `compose.ollama.yaml` deployment has been built for local verification; it uses internal service DNS and a local model cache. `DATABASE_URL`, `OLLAMA_BASE_URL`, `LLM_MODEL=qwen3:4b-instruct-2507-q4_K_M`, `EMBEDDING_MODEL=bge-m3`, `RAG_ENABLED=false` initially, `RAG_TOP_K=5`, `MAX_TOOL_CALLS=6`, `CHAT_TIMEOUT_SECONDS=120`, explicit CORS. Keep secrets out of git. Start with concurrency 1 for inference/evaluation to prevent VRAM pressure; document cold/warm behavior.
+Compose PostgreSQL pgvector image pinned to tested compatible tag, backend and static React frontend (localhost8080; Nginx proxy to API8000). Ollama on host by default for GPU portability; configurable `OLLAMA_BASE_URL` reachable from backend container (document Linux host-gateway and host binding/firewall; do not expose to public network). Alternative run backend on host and use localhost. The optional `compose.ollama.yaml` deployment has been built for local verification; it uses internal service DNS and a local model cache. `DATABASE_URL`, `OLLAMA_BASE_URL`, `LLM_MODEL=qwen3:4b-instruct-2507-q4_K_M`, `EMBEDDING_MODEL=bge-m3`, `RAG_ENABLED=false` initially, `RAG_TOP_K=5`, `MAX_TOOL_CALLS=6`, `CHAT_TIMEOUT_SECONDS=120`, explicit CORS. Keep secrets out of git. Start with concurrency 1 for inference/evaluation to prevent VRAM pressure; document cold/warm behavior.
 
 ## Official references
 - https://developers.llamaindex.ai/python/framework/understanding/agent/
@@ -93,8 +94,34 @@ Compose PostgreSQL pgvector image pinned to tested compatible tag, backend and l
 
 `POST /api/v1/chat` validates a trimmed message and optional session UUID. A bounded LlamaIndex adapter proposes structured intent using a dynamic JSON schema whose filter candidates come only from explicit message values or confirmed follow-up context. Backend validation checks the interpretation; the model then receives only the matching capability from the four-tool allowlist. Returned arguments are validated before a short, read-only SQL transaction. A deterministic PT/EN template renders the SQL facts. No free model prose is used as final inventory evidence.
 
-One process stores at most 100 sessions with a 30-minute idle TTL, 10 turn pairs and 8000 history characters. Only confirmed structured context goes to inference. Maximum input is 2000 characters, generation is capped at 256 tokens per call, and the interaction has a 120-second total deadline. At most three model calls (including one correction) and one tool execution occur in current supported intents. One active inference is admitted; another session receives 429, and simultaneous use of the same session receives 409. Runtime counters are not yet persisted.
+One process stores at most 100 sessions with a 30-minute idle TTL, 10 turn pairs and 8000 history characters. Only confirmed structured context goes to inference. Maximum input is 2000 characters, generation is capped at 256 tokens per call, and the interaction has a 120-second total deadline. At most three model calls (including one correction) and one tool execution occur in current supported intents. One active inference is admitted; another session receives 429, and simultaneous use of the same session receives 409. D02 persists runtime counters and execution metadata.
 
 Response states: `answered`, `needs_clarification`, `no_data`, `unsupported`. An unknown model is a typed SQL lookup outcome and conversational HTTP 200 `no_data`, while the existing inventory HTTP routes retain their 404. Missing/expired sessions use 409; malformed requests use 422; provider/database errors use 503; deadlines use 504. Errors carry request IDs and available session/run IDs.
 
 The constrained tool exposure and field candidates are safety/consistency controls, not proof of general natural-language understanding or an unrestricted tool-selection benchmark. See [ADR 002](adr/002-chat-orchestration.md) for tradeoffs and [D01_PLAN.md](D01_PLAN.md) for the implementation contract.
+
+
+## Implemented D02 browser and telemetry flow
+
+The React client uses same-origin `/api/v1/chat` through Vite5173 (development) or Nginx8080 (Compose). It renders text, preserves up to ten question/answer pairs plus session in tab `sessionStorage`, marks pending requests interrupted on reload, and requires explicit new conversation after server expiry/restart. Inventory evidence is initially collapsed. The frontend never accesses Ollama or PostgreSQL directly. D03 bundles JetBrains Mono locally, with system fallbacks and its OFL notice; no runtime font CDN is used.
+
+`ChatService.run` creates a per-request trace before admission/session checks. Context-local model spans receive only allowlisted Ollama counters through the pinned LlamaIndex adapter. Model validation failures remain model spans; only actual dispatcher executions create tool spans. A monotonic duration ends before persistence. Origins are `interactive` for HTTP and `evaluation` only through an internal keyword; production baselines remain forbidden.
+
+A separate SQLTelemetry engine/transaction persists the run and its children atomically. Connection timeout is 3 seconds and each telemetry statement has a 1-second limit. Failure emits a sanitized run-ID warning without masking the answer/error. Ordinary async cancellation records cancelled spans on unwinding; process termination/repeated cancellation can prevent flush. Run totals require all corresponding model counters; no calls yields zero. Rejected requests that reached the validated service are traced; request-body validation failures occur before it and have no run.
+
+`GET /api/v1/telemetry/runs/{run_id}` exposes typed metadata without conversation text. Nginx uses a resolver from its container's `/etc/resolv.conf` and a five-second DNS cache, so API address changes do not require restarting the frontend. Proxy/client read deadlines are 150 seconds; the configured chat deadline stays 120. See [D02 plan](D02_PLAN.md) for scope and [D02 verification](D02_VALIDATION.md) for actual evidence.
+
+D02 frontend file layout is intentionally flat (`App.tsx`, `Evidence.tsx`, `api.ts`, `storage.ts`, `types.ts`, `style.css`); the target component/page directories above can grow when needed. Telemetry remains in `services/telemetry.py`, `schemas/telemetry.py`, `api/telemetry.py` and `db/models.py`, without an extra package.
+
+Proxy configuration references: [Vite server.proxy](https://vite.dev/config/server-options.html#server-proxy) and [Nginx proxy_read_timeout](https://nginx.org/en/docs/http/ngx_http_proxy_module.html#proxy_read_timeout).
+
+
+## D03 reliability and presentation refinements
+
+The candidate requested a CLI-inspired presentation, following Hack Brasil's restrained monochrome/monospaced direction. Four inventory shortcuts and chat behavior remain; decorative slogans, repeated badges and exposed implementation labels were removed. See [UI guidelines](UI_GUIDELINES.md) and [demo guide](DEMO.md). Runtime guards reject malformed nested device evidence, and error identifiers remain expandable.
+
+SQLAlchemy pool checkout and libpq connection establishment are limited to three seconds. Client-side TCP keepalives use idle2s/interval1s/count2 and `tcp_user_timeout=3000ms` to detect lost established connections on supported systems. The API Compose service also uses resolver options `timeout:1`, `attempts:1`, `ndots:0`; connection timeout alone does not adequately bound missing-service DNS lookups in the tested rootless network. These network controls complement, rather than replace, the PostgreSQL statement timeout. Verified behavior and limits are recorded in D03_VALIDATION.md.
+
+Ollama Compose now permits a configurable host port/cache path for isolated reproduction, keeping internal service DNS unchanged. D03 validates a new code/dependency environment and database volume while explicitly reusing existing image/weight caches. It does not claim a fresh operating system or a completed comparative benchmark.
+
+References for the connection controls: [PostgreSQL16 libpq parameters](https://www.postgresql.org/docs/16/libpq-connect.html#LIBPQ-PARAMKEYWORDS), [Compose DNS options](https://docs.docker.com/reference/compose-file/container-spec/#dns_opt).

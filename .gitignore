@@ -16,3 +16,8 @@ node_modules/
 # Private source material is local context, not a public deliverable.
 docs/*.pdf
 *.png
+
+# Frontend build/test artifacts
+*.tsbuildinfo
+frontend/test-results/
+frontend/playwright-report/

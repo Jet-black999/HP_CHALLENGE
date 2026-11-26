@@ -1,7 +1,9 @@
 from datetime import datetime
 from enum import StrEnum
+from uuid import UUID
 
 from sqlalchemy import CheckConstraint, DateTime, ForeignKey, String, func
+from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 
 
@@ -42,3 +44,48 @@ class GPUDevice(Base):
         DateTime(timezone=True), server_default=func.now(), onupdate=func.now()
     )
     gpu_model: Mapped[GPUModel] = relationship(lazy="raise")
+
+
+# Separate from inventory state: metadata only, no prompts or generated text.
+class ChatRun(Base):
+    __tablename__ = "chat_runs"
+    __table_args__ = (
+        CheckConstraint("origin IN ('interactive', 'evaluation')", name="ck_chat_runs_origin"),
+        CheckConstraint("status IN ('success', 'error', 'cancelled')", name="ck_chat_runs_status"),
+    )
+
+    run_id: Mapped[UUID] = mapped_column(primary_key=True)
+    session_id: Mapped[UUID | None]
+    origin: Mapped[str] = mapped_column(String(16))
+    model: Mapped[str] = mapped_column(String(128))
+    started_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), index=True)
+    duration_ms: Mapped[float]
+    status: Mapped[str] = mapped_column(String(16))
+    outcome: Mapped[str | None] = mapped_column(String(32))
+    error_code: Mapped[str | None] = mapped_column(String(64))
+    input_tokens: Mapped[int | None]
+    output_tokens: Mapped[int | None]
+
+
+class CallColumns:
+    id: Mapped[int] = mapped_column(primary_key=True)
+    run_id: Mapped[UUID] = mapped_column(ForeignKey("chat_runs.run_id"), index=True)
+    sequence: Mapped[int]
+    name: Mapped[str] = mapped_column(String(64))
+    duration_ms: Mapped[float]
+    status: Mapped[str] = mapped_column(String(16))
+    arguments: Mapped[dict | None] = mapped_column(JSONB)
+    evidence_ids: Mapped[list[str]] = mapped_column(JSONB)
+    prompt_eval_count: Mapped[int | None]
+    eval_count: Mapped[int | None]
+    load_duration_ms: Mapped[float | None]
+    prompt_eval_duration_ms: Mapped[float | None]
+    eval_duration_ms: Mapped[float | None]
+
+
+class ToolCall(CallColumns, Base):
+    __tablename__ = "tool_calls"
+
+
+class LLMCall(CallColumns, Base):
+    __tablename__ = "llm_calls"

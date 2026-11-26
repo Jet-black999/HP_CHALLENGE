@@ -1,0 +1,83 @@
+{
+  "purpose": "D03 functional browser validation, not a comparative benchmark",
+  "target": "Isolated Compose frontend on localhost18080",
+  "stats": {
+    "startTime": "2026-11-26T00:26:33.175Z",
+    "duration": 59172.397999999994,
+    "expected": 13,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  },
+  "real_backend_cases": [
+    {
+      "title": "real SQL-backed browser conversation, tab reload and device evidence",
+      "status": "passed",
+      "duration_ms": 17312
+    },
+    {
+      "title": "mobile layout, keyboard and new conversation",
+      "status": "passed",
+      "duration_ms": 305
+    },
+    {
+      "title": "all four suggested questions return matching fresh SQL evidence",
+      "status": "passed",
+      "duration_ms": 34273
+    }
+  ],
+  "client_only_cases": [
+    {
+      "title": "readable layout and WCAG audit at 320px",
+      "status": "passed",
+      "duration_ms": 606
+    },
+    {
+      "title": "readable layout and WCAG audit at 375px",
+      "status": "passed",
+      "duration_ms": 533
+    },
+    {
+      "title": "readable layout and WCAG audit at 768px",
+      "status": "passed",
+      "duration_ms": 530
+    },
+    {
+      "title": "readable layout and WCAG audit at 1440px",
+      "status": "passed",
+      "duration_ms": 503
+    },
+    {
+      "title": "429 waits for Retry-After and requires a manual retry",
+      "status": "passed",
+      "duration_ms": 1525
+    },
+    {
+      "title": "503 has actionable recovery and inspectable request details",
+      "status": "passed",
+      "duration_ms": 636
+    },
+    {
+      "title": "504 has actionable recovery and inspectable request details",
+      "status": "passed",
+      "duration_ms": 581
+    },
+    {
+      "title": "disconnected API, expired session and explicit new conversation",
+      "status": "passed",
+      "duration_ms": 252
+    },
+    {
+      "title": "reload marks pending request interrupted without automatic resubmission",
+      "status": "passed",
+      "duration_ms": 180
+    },
+    {
+      "title": "keyboard, evidence and bounded history survive reload with no HTML execution",
+      "status": "passed",
+      "duration_ms": 704
+    }
+  ],
+  "fixture_note": "reliability.spec.ts explicitly mocks HTTP only to test client recovery; application has no production mock mode",
+  "accessibility": "No violations from the tested axe WCAG2 A/AA and WCAG2.1AA rules on home at four widths, error states and expanded evidence; not a full manual accessibility audit"
+}

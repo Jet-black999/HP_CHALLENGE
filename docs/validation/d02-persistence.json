@@ -1,0 +1,91 @@
+{
+  "persisted_run": {
+    "run_id": "b98cd730-e9cf-432e-b6c9-eac21005b674",
+    "session_id": "096745d5-7394-4ada-a934-5e295bb80ac0",
+    "origin": "interactive",
+    "model": "qwen3:4b-instruct-2507-q4_K_M",
+    "started_at": "2026-11-25T19:58:39.180294Z",
+    "duration_ms": 19172.47040899929,
+    "status": "success",
+    "outcome": "answered",
+    "error_code": null,
+    "input_tokens": 612,
+    "output_tokens": 79,
+    "tool_calls": [
+      {
+        "sequence": 1,
+        "name": "check_availability",
+        "duration_ms": 30.561896999643068,
+        "status": "success",
+        "arguments": {
+          "model": "a100",
+          "quantity": 2
+        },
+        "evidence_ids": [
+          "A100-01",
+          "A100-02"
+        ],
+        "prompt_eval_count": null,
+        "eval_count": null,
+        "load_duration_ms": null,
+        "prompt_eval_duration_ms": null,
+        "eval_duration_ms": null
+      }
+    ],
+    "llm_calls": [
+      {
+        "sequence": 1,
+        "name": "interpretation",
+        "duration_ms": 12635.909784999967,
+        "status": "success",
+        "arguments": null,
+        "evidence_ids": [],
+        "prompt_eval_count": 379,
+        "eval_count": 49,
+        "load_duration_ms": 3298.731964,
+        "prompt_eval_duration_ms": 5368.974,
+        "eval_duration_ms": 3940.526
+      },
+      {
+        "sequence": 2,
+        "name": "selection",
+        "duration_ms": 6504.610195999703,
+        "status": "success",
+        "arguments": null,
+        "evidence_ids": [],
+        "prompt_eval_count": 233,
+        "eval_count": 30,
+        "load_duration_ms": 0.939472,
+        "prompt_eval_duration_ms": 4220.261999,
+        "eval_duration_ms": 2255.46
+      }
+    ]
+  },
+  "identical_after_api_restart": true,
+  "proxy_recovered_without_frontend_restart": true,
+  "expired_session_error": {
+    "error": {
+      "code": "session_unknown",
+      "message": "Start a new conversation without session_id.",
+      "request_id": "2315f123-5c96-4acc-8d79-885d5bc63d40"
+    },
+    "session_id": "096745d5-7394-4ada-a934-5e295bb80ac0",
+    "run_id": "c9547b8b-4f11-4d0c-a4af-2292adfbe332"
+  },
+  "rejected_run": {
+    "run_id": "c9547b8b-4f11-4d0c-a4af-2292adfbe332",
+    "session_id": "096745d5-7394-4ada-a934-5e295bb80ac0",
+    "origin": "interactive",
+    "model": "qwen3:4b-instruct-2507-q4_K_M",
+    "started_at": "2026-11-25T20:03:07.562621Z",
+    "duration_ms": 0.03319099960208405,
+    "status": "error",
+    "outcome": null,
+    "error_code": "session_unknown",
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "tool_calls": [],
+    "llm_calls": []
+  },
+  "inventory_preserved": true
+}

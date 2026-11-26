@@ -13,6 +13,7 @@ from app.agent.validation import expected_proposal, is_followup, raw_constraints
 from app.core.config import Settings
 from app.core.errors import ChatError
 from app.schemas.chat import ChatIntent, ToolProposal
+from app.services.telemetry import record_usage
 
 
 class ModelAdapter(Protocol):
@@ -71,6 +72,7 @@ class OllamaAdapter:
                 ],
                 format=self.intent_schema(message, context),
             )
+            record_usage(response.raw)
             return ChatIntent.model_validate_json(response.message.content or "")
         except ValidationError as exc:
             raise ChatError(
@@ -102,6 +104,7 @@ class OllamaAdapter:
                     if tool.metadata.name == expected.tool_name
                 ],
             )
+            record_usage(response.raw)
             calls = self.llm.get_tool_calls_from_response(response, error_on_no_tool_call=False)
             if len(calls) != 1:
                 raise ValueError("Exactly one tool call is required")

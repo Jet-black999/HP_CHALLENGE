@@ -14,16 +14,18 @@ from app.agent.tools import InventoryToolExecutor
 from app.agent.workflow import OllamaAdapter
 from app.api.chat import router as chat_router
 from app.api.inventory import router
+from app.api.telemetry import router as telemetry_router
 from app.core.config import Settings
 from app.core.errors import ChatError, UnknownModelError
 from app.db.session import build_engine
 from app.services.chat import ChatService
+from app.services.telemetry import SQLTelemetry
 
 logger = logging.getLogger(__name__)
 
 
 def create_app(
-    settings: Settings | None = None, *, model_adapter=None, tool_executor=None
+    settings: Settings | None = None, *, model_adapter=None, tool_executor=None, telemetry_sink=None
 ) -> FastAPI:
     settings = settings or Settings()
 
@@ -34,12 +36,20 @@ def create_app(
         executor = (
             tool_executor if tool_executor is not None else InventoryToolExecutor(app.state.engine)
         )
-        app.state.chat_service = ChatService(settings, adapter, executor)
+        # Dedicated short transaction and timeout, isolated from inventory reads.
+        telemetry_engine = build_engine(
+            settings.database_url.get_secret_value(), statement_timeout_ms=1000
+        )
+        app.state.telemetry_sink = (
+            telemetry_sink if telemetry_sink is not None else SQLTelemetry(telemetry_engine)
+        )
+        app.state.chat_service = ChatService(settings, adapter, executor, app.state.telemetry_sink)
         try:
             yield
         finally:
             await adapter.close()
             app.state.engine.dispose()
+            telemetry_engine.dispose()
 
     app = FastAPI(
         title="GPU Assistant API",
@@ -129,6 +139,7 @@ def create_app(
 
     app.include_router(router)
     app.include_router(chat_router)
+    app.include_router(telemetry_router)
     return app
 
 

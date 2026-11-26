@@ -1,0 +1,58 @@
+{
+  "environment": "Isolated D03 Compose; real service interruptions, no HTTP mocking",
+  "cases": [
+    {
+      "case": "live_ollama_stop",
+      "http_status": 503,
+      "response": {
+        "error": {
+          "code": "model_unavailable",
+          "message": "Ollama or the configured model is unavailable.",
+          "request_id": "43f256ce-354a-4bdb-9ea3-a5e426225297"
+        },
+        "session_id": "c8f7e095-1d9b-43ad-a464-26cd59f83fb5",
+        "run_id": "7a7b7b6f-f3a9-4243-aee9-29bc5e0615ac"
+      },
+      "passed": true
+    },
+    {
+      "case": "live_database_stop",
+      "http_status": 503,
+      "response": {
+        "error": {
+          "code": "database_unavailable",
+          "message": "The inventory database is unavailable.",
+          "request_id": "518b4a2e-5460-43c6-bfa1-0bf087593488"
+        },
+        "session_id": "a4e16cc8-2d6b-45c1-a532-0813c21851ba",
+        "run_id": "1f42ffcf-12d4-4f92-92d1-ebd5b6475998"
+      },
+      "passed": true
+    },
+    {
+      "case": "manual_retry_after_service_recovery",
+      "http_status": 200,
+      "run_id": "276658cc-6940-4387-9418-e81166d1d04f",
+      "passed": true
+    },
+    {
+      "case": "api_restart_preserves_trace_expires_session",
+      "http_status": 409,
+      "response": {
+        "error": {
+          "code": "session_unknown",
+          "message": "Start a new conversation without session_id.",
+          "request_id": "e0b54b04-dcca-4fd8-9e73-4c73ccbf47fa"
+        },
+        "session_id": "c3eb4aed-e343-4c9b-ad29-2dd1cfbe4968",
+        "run_id": "59d1e4b0-fd9e-4c85-bc6f-384c2e639d90"
+      },
+      "trace_retained": true,
+      "passed": true
+    }
+  ],
+  "database_readiness": {
+    "status": 503,
+    "duration_ms": 2008
+  }
+}

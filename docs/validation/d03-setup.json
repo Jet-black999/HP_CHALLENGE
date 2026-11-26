@@ -1,0 +1,48 @@
+{
+  "source_environment": "Separate temporary checkout; no .env, node_modules, .venv or application data copied",
+  "dependency_installation": {
+    "python": "uv sync --project backend --frozen; fresh Python3.12 environment",
+    "frontend": "npm ci --prefix frontend; fresh node_modules",
+    "checks": "93 backend and 16 frontend tests; typecheck, format, build"
+  },
+  "runtime": {
+    "podman": "5.8.9",
+    "podman_compose": "1.6.0",
+    "project": "gpu-assistant-d03",
+    "api_port": 18000,
+    "frontend_port": 18080,
+    "database_port": 55433,
+    "ollama_port": 11435
+  },
+  "database": {
+    "new_volume": true,
+    "models": 5,
+    "devices": 19,
+    "available": 10,
+    "in_use": 8,
+    "maintenance": 1,
+    "repeated_seed_preserves_state": true,
+    "orm_migration_check": "no differences"
+  },
+  "host_backend_ready": true,
+  "original_inventory_unchanged": true,
+  "model": {
+    "name": "qwen3:4b-instruct-2507-q4_K_M",
+    "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+    "size_bytes": 2497293803,
+    "pull_command_succeeded": true
+  },
+  "reuse_limits": [
+    "Container image/build caches reused",
+    "Existing model-weight cache reused; no full model download from zero",
+    "Same Linux host/runtime; not a fresh operating system"
+  ],
+  "final_main_stack_smoke": {
+    "url": "http://127.0.0.1:8080",
+    "http_status": 200,
+    "run_id": "e6adb008-d307-4f8b-8ec4-bdafaa0afc6b",
+    "available": 2,
+    "page_errors": []
+  },
+  "temporary_services_stopped": true
+}

@@ -165,7 +165,12 @@ def test_vector_extension_and_readiness(database_engine):
 
     from app.core.config import Settings
     from app.main import create_app
+    from app.services.telemetry import NullTelemetry
 
     url = database_engine.url.render_as_string(hide_password=False)
-    with TestClient(create_app(Settings(database_url=url, _env_file=None))) as client:
+    with TestClient(
+        create_app(
+            telemetry_sink=NullTelemetry(), settings=Settings(database_url=url, _env_file=None)
+        )
+    ) as client:
         assert client.get("/ready").status_code == 200

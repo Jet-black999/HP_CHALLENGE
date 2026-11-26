@@ -1,0 +1,41 @@
+{
+  "purpose": "Functional D02 browser verification, not a comparative benchmark",
+  "base_url": "http://127.0.0.1:8080",
+  "stats": {
+    "startTime": "2026-11-25T20:04:23.249Z",
+    "duration": 28977.135,
+    "expected": 2,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  },
+  "cases": [
+    {
+      "title": "real SQL-backed browser conversation, tab reload and device evidence",
+      "status": "passed",
+      "duration_ms": 27977
+    },
+    {
+      "title": "mobile layout, keyboard and new conversation",
+      "status": "passed",
+      "duration_ms": 309
+    }
+  ],
+  "viewports": {
+    "desktop": {
+      "width": 1280,
+      "height": 720
+    },
+    "mobile": {
+      "width": 375,
+      "height": 812
+    }
+  },
+  "checks": [
+    "Real Ollama/PostgreSQL answer for two available A100s",
+    "Reload restores session, follow-up requesting three returns false",
+    "Real persisted trace includes provider counters",
+    "Keyboard, fresh SQL evidence and new conversation",
+    "Composer does not cover cards or last answer; no horizontal overflow at 375px"
+  ]
+}

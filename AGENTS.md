@@ -1,17 +1,21 @@
 # GPU Infrastructure Assistant — repository instructions
 
 ## Mission
-Implement the HP ML/AI internship challenge: conversational access to a simulated GPU inventory, with reliable source-backed answers. Deliver a public, reproducible GitHub repository. The inventory foundation (D00) and conversational backend (D01) are implemented; see docs/D00_VALIDATION.md and docs/D01_VALIDATION.md for actual verification and limitations.
+Implement the HP ML/AI internship challenge: conversational access to a simulated GPU inventory, with reliable source-backed answers. Deliver a public, reproducible GitHub repository. The inventory foundation (D00), conversational backend (D01), chat/telemetry (D02) and MVP revision (D03) are implemented; see docs/D00_VALIDATION.md, docs/D01_VALIDATION.md, docs/D02_VALIDATION.md and docs/D03_VALIDATION.md for actual verification and limitations.
 
 Internal MVP deadline: 26 November 2026, America/Sao_Paulo. Prioritize D00–D03 in docs/IMPLEMENTATION_PLAN.md: inventory API, conversational SQL tools, minimal chat UI, basic telemetry and verified setup documentation. RAG/dashboard/full benchmarks are extensions. Candidate reports final submission on 30 November; the PDF gives no cutoff time.
 
-D01 was completed on 25 November 2026 with Qwen3 4B Instruct, 81 automated tests, 11 real functional cases and 4 real dependency-failure cases passed. D02 is the next unfinished delivery and requires the candidate's request.
+D01 was completed on 25 November 2026 with Qwen3 4B Instruct, 81 automated tests, 11 real functional cases and 4 real dependency-failure cases passed. D02 was completed on 25 November with 93 backend tests, 13 frontend tests and two real browser scenarios. See docs/D02_VALIDATION.md. D03 was verified on 25 November with 93 backend tests, 16 frontend tests, 13 browser scenarios and real dependency/recovery checks. Read docs/D03_VALIDATION.md and docs/DEMO.md. D04 is the next unfinished extension and requires the candidate's request.
 
 ## Read before working
 - `docs/REPOSITORY_GUIDE.md`: current implementation walkthrough and file responsibilities; keep aligned when structure changes.
 - `docs/REQUIREMENTS.md`: scope, business rules, acceptance criteria.
 - `docs/ARCHITECTURE.md`: boundaries, schema, API, tools, configuration.
 - `docs/IMPLEMENTATION_PLAN.md`: delivery deadlines, acceptance criteria and completion checklist.
+- `docs/D03_VALIDATION.md`: latest MVP verification, isolated setup and limitations.
+- `docs/DEMO.md`: presentation and FR01–FR07/minimal-FR11 checklist.
+- `docs/D02_VALIDATION.md`: current chat/telemetry verification and limitations.
+- `docs/D02_PLAN.md`: authorized scope and decisions for the completed D02.
 - `docs/D01_RESUME.md`: historical pause checkpoint; resolved by D01 completion.
 - `docs/D01_VALIDATION.md`: current D01 results, reproducible commands and limits.
 - `docs/D01_PLAN.md`: detailed conversational-backend implementation proposal; distinguish planned contracts from implemented APIs.

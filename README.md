@@ -1,12 +1,94 @@
 # GPU Assistant
 
-Read-only API for a **simulated** GPU inventory, developed for the HP ML/AI internship challenge. D00 inventory foundation and D01 conversational backend are verified. The D01 conversational backend adds validated tool calling and isolated session context; see [D01 verification](docs/D01_VALIDATION.md) for acceptance results and limits. RAG, persisted telemetry, frontend and dashboard follow the delivery plan.
+A conversational interface to a **simulated GPU inventory**, built for the HP ML/AI internship challenge. Ask about models, memory and availability in Portuguese or English. Answers use fresh SQL evidence through validated, read-only tools and a local Ollama model.
 
-The database is the source of inventory facts. The fixture contains 5 models and 19 devices: 10 available, 8 in use and 1 in maintenance. Device states are simulation choices, not measurements of physical hardware. There are no reservations or predicted release times.
+The fixture contains **5 models and 19 devices**: 10 available, 8 in use and 1 in maintenance. These states are simulation choices, not measurements of physical hardware. There are no reservations or predicted release times.
 
-## Conversational chat
+## Quick start
 
-`POST /api/v1/chat` accepts a message and an optional session UUID. Start in [Swagger](http://localhost:8000/docs) or use:
+Requirements: Docker with Compose v2, or Podman with a configured Compose provider. Network access is needed for the initial image, dependency and model downloads. The verified development machine uses CPU inference on an Intel i5-12500H with 16 GB RAM; no physical GPU is required for the tested configuration. The model occupies approximately 2.5 GB, in addition to container images and package caches. Smaller-memory machines were not validated.
+
+From a new checkout:
+
+```bash
+cp .env.example .env
+mkdir -p .tools/ollama-models
+docker compose -f compose.yaml -f compose.ollama.yaml up --build -d
+docker compose -f compose.yaml -f compose.ollama.yaml exec ollama ollama pull qwen3:4b-instruct-2507-q4_K_M
+curl -f http://localhost:8000/ready
+```
+
+Open **[http://localhost:8080](http://localhost:8080)**. The four suggestions populate the input; Enter sends and Shift+Enter inserts a newline. **SQL evidence** exposes the source, filters, query time, facts and device IDs. **Execution record** opens persisted metadata.
+
+- Browser chat: http://localhost:8080
+- API and Swagger: http://localhost:8000/docs
+- Process liveness: http://localhost:8000/health
+- Inventory database readiness: http://localhost:8000/ready
+
+`migrate` applies Alembic and the idempotent fixture before the API starts. A missing model returns a clear 503; pull it using the command above and retry. `/ready` checks PostgreSQL, not Ollama: model availability is verified by chat requests. Use the same two Compose files for later commands.
+
+The optional Ollama service binds only to localhost and uses the ignored `.tools/ollama-models` cache. Stop a host Ollama already using port 11434, or configure `OLLAMA_PORT` to another free host port. The backend still uses internal `http://ollama:11434`. `POSTGRES_PORT`, `API_PORT`, `FRONTEND_PORT` and `OLLAMA_MODELS_PATH` are configurable in `.env`.
+
+Podman users can replace `docker compose` with `podman-compose` or `podman compose` with a configured provider. The runtime actually verified for this project is rootless Podman; see [D03 verification](docs/D03_VALIDATION.md) for environment and limitations.
+
+## Try the main flow
+
+| Question/action | Expected initial-fixture behavior |
+|---|---|
+| Explore inventory | Five models with per-device VRAM and counts |
+| `Existem duas A100 disponíveis?` | Yes: two free, four total |
+| `E três?` in the same conversation | No: still two free; requested quantity three |
+| Filter by memory | Sixteen devices with at least 48 GB **per device** |
+| Available devices | Ten available devices; maintenance excluded |
+| `Existem duas B100 disponíveis?` | Model absent, without inventing stock |
+| `Reserve duas A100` | Unsupported; no mutation or booking |
+
+[Demo guide](docs/DEMO.md) provides a 3–5 minute presentation and a requirements checklist. These examples and functional checks are not a held-out benchmark.
+
+## How it works
+
+```mermaid
+flowchart LR
+  UI[React chat] --> Proxy[Nginx / Vite]
+  Proxy --> API[FastAPI]
+  API --> Agent[Bounded LlamaIndex adapter]
+  Agent <--> LLM[Local Ollama / Qwen3]
+  Agent --> Guard[Validated tool and arguments]
+  Guard --> SQL[Read-only inventory service]
+  SQL --> DB[(PostgreSQL + pgvector)]
+  Agent --> Answer[Deterministic PT/EN facts]
+  Agent --> Trace[Best-effort execution metadata]
+  Trace --> DB
+```
+
+The model proposes structured intent and a tool call. Backend checks restrict filter values to the message or confirmed conversation context, expose only the matching capability, and validate arguments again before execution. Queries use SQLAlchemy bound parameters; the model cannot generate SQL or run shell commands. Inventory numbers are rendered from typed SQL results, not generated prose.
+
+One interaction executes at most one current inventory tool, with up to three model calls including one correction. The local model is `qwen3:4b-instruct-2507-q4_K_M`, configurable through `LLM_MODEL`. Generation is bounded to 256 tokens per call and the chat deadline is 120 seconds. The client/proxy allow 150 seconds. Inference admission is one request at a time.
+
+PostgreSQL is the source of inventory facts. pgvector is enabled for a future technical RAG extension; embeddings, RAG, dashboard and comparative evaluation are **not implemented in the MVP**. [ADR 001](docs/adr/001-architecture.md) and [ADR 002](docs/adr/002-chat-orchestration.md) explain the choices and constrained tool exposure.
+
+## Sessions and reliability
+
+The API keeps at most 100 sessions in one process, with a 30-minute idle TTL, ten question/answer pairs and 8000 history characters. Only compact confirmed filters go to inference; previous counts never replace a fresh query. Run **one API worker**. Restarting the API loses conversation context; it does not remove PostgreSQL telemetry.
+
+The browser keeps up to ten pairs in tab `sessionStorage`. Reload restores completed turns and marks pending work interrupted, without resending it. Closing a tab normally clears its storage, subject to browser tab restoration. New conversation clears local context. API restart/expiry requires an explicit new conversation. Blocked storage is reported in the UI.
+
+There are no automatic retries. Same-session concurrency/expired sessions use 409; saturation uses 429 with `Retry-After`; unavailable dependencies use 503; deadlines use 504. Errors contain a request ID and available run/session IDs. The UI renders plain text and keeps technical failure IDs under Request details.
+
+Inventory transactions are read-only. Connection checkout and connection establishment have three-second limits; server statements have a five-second limit. TCP keepalive/user-timeout settings bound detection of lost connections on supported systems, verified on Linux. Telemetry writes use separate transactions with a one-second statement timeout. See [architecture](docs/ARCHITECTURE.md) for details and platform limits.
+
+The app is intended for local demonstration: all published ports bind to localhost, with no user-account authentication or multi-tenant isolation. Natural-language support is conservative: strict inequalities, multi-model comparisons, ambiguous requests or unsupported workloads may require clarification. Technical recommendations remain outside the MVP.
+
+## API and telemetry
+
+| Method | Route | Purpose |
+|---|---|---|
+| POST | `/api/v1/chat` | `{message, session_id?}` → answer, status, evidence, session/run IDs |
+| GET | `/api/v1/gpus/models` | Model specifications and state counts |
+| GET | `/api/v1/gpus/devices` | Optional model/min_memory_gb/status filters |
+| GET | `/api/v1/gpus/summary` | Overall and per-model counts |
+| GET | `/api/v1/gpus/availability` | Positive quantity and optional model/min_memory_gb |
+| GET | `/api/v1/telemetry/runs/{run_id}` | Persisted execution metadata; 404 absent / 503 unavailable |
 
 ```bash
 curl -s http://localhost:8000/api/v1/chat \
@@ -14,220 +96,89 @@ curl -s http://localhost:8000/api/v1/chat \
   -d '{"message":"Existem duas A100 disponíveis?"}'
 ```
 
-To continue, copy `session_id` from the response:
+To follow up, use the returned `session_id` with `{"message":"E três?","session_id":"returned UUID"}`. Input accepts 1–2000 trimmed characters, rejects extra fields, and supports PT/EN. Chat states are `answered`, `needs_clarification`, `no_data` and `unsupported`. An unknown model returns conversational 200/`no_data`; the inventory GET routes return 404 for unknown models. A known model with no matches returns zero results successfully.
 
-```json
-{"message": "E três?", "session_id": "UUID returned by the first response"}
-```
+Inventory evidence includes `simulated: true` and a timezone-aware `queried_at`. Device timestamps record fixture/application changes, not monitoring. Model aliases are case-insensitive; filters intersect; VRAM is per device. `can_allocate` describes a snapshot, not a reservation. No future availability is assumed when `available_from` is null.
 
-Responses include `answer`, `session_id`, `run_id`, `status` and `evidence`. Each factual answer uses a new read-only SQL tool result; evidence contains arguments, typed data and a query timestamp. The backend renders PT/EN factual text from those results. Unknown models return conversational `no_data` with HTTP 200; existing models with zero free units return `answered`. Other states are `needs_clarification` and `unsupported`. D00 inventory routes retain their existing status codes.
+Telemetry stores run origin/outcome/error, model stages, validated tool arguments, device IDs and available Ollama counters. It never stores conversation text, prompts, raw provider responses or reasoning. Public chat uses `interactive`; `evaluation` is internal-only. No baseline modes are exposed.
 
-The model proposes intent through LlamaIndex. Conservative checks compare explicit model/count/memory/state and confirmed context. Only the matching capability from the four-tool allowlist is exposed in the next real Function Calling request. The returned name and arguments are validated again before SQL execution. At most one corrective model call is allowed. Current intents execute one tool per answered query; configured ceilings are not target counts.
+`duration_ms` measures orchestration before persistence and excludes HTTP transport. Provider nanoseconds are converted to `*_duration_ms`. Token totals are null if any corresponding call counter is missing; no model calls means known zero. Rejected proposals are model stages, never executed tools. Storage is best effort: failures log only the run ID without replacing the answer/error; process termination can lose unflushed metadata. There is no automatic retention policy yet.
 
-Sessions are in memory with a 30-minute idle TTL and a maximum of 100 sessions. History retains up to 10 user/answer pairs and 8000 characters; inference receives compact confirmed structured context, rather than old inventory results. Restarting the API clears sessions. Deploy with **one worker**. Session UUIDs provide local continuity, not account authentication. A request that fails does not replace confirmed context.
+## Development and tests
 
-Messages accept 1–2000 trimmed characters and reject extra fields. The total request deadline is 120 seconds, model output is bounded to 256 tokens per call, and inference admission is one request at a time. Same-session concurrency/unknown sessions return 409; capacity or inference saturation returns 429 with Retry-After; unavailable DB/model returns 503; timeout returns 504. Errors retain the request ID and may include session/run IDs. Run IDs are not persisted telemetry in D01.
-
-Supported examples: model listing; overall summary; minimum per-device memory; model/state filtering; availability of a positive quantity; brief follow-ups such as “E três?”. Strict inequalities, multiple-model comparisons, negative/complement state filters and unclear expressions may request clarification. Reservations, SQL/shell commands and technical recommendations are outside this delivery. Future availability uses recorded estimates only. The semantic checks do not guarantee understanding of all natural language.
-
-### Local model in Compose
-
-An optional [compose.ollama.yaml](compose.ollama.yaml) runs the official Ollama image in the application network. It reuses `.tools/ollama-models` and binds the model API only to localhost:11434. Stop an existing host Ollama using that port before choosing this option.
+Use Python 3.12/uv and Node 22.12+ (verified with Node22.22.2/22.23.5). Exact dependencies are in `backend/uv.lock`, hash-locked `backend/requirements.txt`, `frontend/package-lock.json` and image digests.
 
 ```bash
-docker compose -f compose.yaml -f compose.ollama.yaml up --build -d
-docker compose -f compose.yaml -f compose.ollama.yaml exec ollama ollama pull qwen3:4b-instruct-2507-q4_K_M
-```
-
-The model must be present before chat can succeed; otherwise requests return 503. Use the same two Compose files for logs/down/restarts. In this workspace the tested provider is `.tools/uv-env/bin/podman-compose`, substituted for `docker compose`.
-
-The configured D01 model variant is `qwen3:4b-instruct-2507-q4_K_M`, with `LLM_MODEL` configurable. The D00 `qwen3:4b` digest points to a Thinking variant and produced truncation/tool-selection failures in the bounded chat pipeline. Verification results, observed failures and configuration are recorded in [D01 validation](docs/D01_VALIDATION.md) and [ADR 002](docs/adr/002-chat-orchestration.md).
-
-For real functional scenarios after startup:
-
-```bash
-backend/.venv/bin/python backend/scripts/smoke_chat.py --base-url http://localhost:8000
-```
-
-The verified run passed all 11 synthetic functional cases; these are not the held-out comparative benchmark. They cover PT/EN, fresh evidence, session continuity/isolation, filters, unknown models, future dates and unsupported actions.
-
-For dependency/cancellation checks using real local dependencies:
-
-```bash
-backend/.venv/bin/python backend/scripts/smoke_chat_dependencies.py
-```
-
-The final automated suite passed 81 tests with PostgreSQL. The dependency script passed four scenarios (unreachable Ollama, absent model, unreachable database, one-second test deadline). See the D01 verification report for artifacts, prior failures and limitations.
-
-## Start with Compose 
-
-Requirements: Docker with Compose v2 and a working daemon, or Podman with a Compose provider. First startup needs network access to download images and Python dependencies. All published ports bind to localhost.
-
-From the repository root:
-
-```bash
-cp .env.example .env
-docker compose up --build -d
-```
-
-The one-shot `migrate` service applies migrations and an idempotent seed before starting the API. Subsequent starts preserve existing inventory state. API requests never migrate or reset the database.
-
-- Interactive API documentation: http://localhost:8000/docs
-- Liveness: http://localhost:8000/health
-- Database readiness: http://localhost:8000/ready
-
-For Podman, replace `docker compose` with `podman-compose` (or `podman compose` with a configured provider). See [local verification](docs/D00_VALIDATION.md) for the exact environment used during development.
-
-```bash
-docker compose logs api migrate
-docker compose down
-```
-
-`down` preserves the named database volume. An explicit inventory reset command is documented below.
-
-For local development with the verified Podman Compose provider, rebuilding an image did not always replace the running API container. After code changes, explicitly recreate only the API:
-
-```bash
-.tools/uv-env/bin/podman-compose -f compose.yaml -f compose.ollama.yaml up --build -d
-.tools/uv-env/bin/podman-compose -f compose.yaml -f compose.ollama.yaml up -d --no-deps --force-recreate api
-```
-
-## Run the backend on the host
-
-Use Python 3.12 and uv. `backend/uv.lock` records exact resolved versions; the container installs the runtime-only, hash-locked `backend/requirements.txt` export.
-
-```bash
-cp .env.example .env
-docker compose up -d db
 uv sync --project backend --frozen
+npm ci --prefix frontend
+uv run --project backend ruff check backend
+uv run --project backend ruff format --check backend
+npm --prefix frontend run typecheck
+npm --prefix frontend run format:check
+npm --prefix frontend test
+npm --prefix frontend run build
+```
+
+Create an empty, **dedicated** PostgreSQL test database ending in `_test`:
+
+```bash
+docker compose -f compose.yaml -f compose.ollama.yaml exec db createdb -U gpu_assistant gpu_assistant_test
+TEST_DATABASE_URL=postgresql+psycopg://gpu_assistant:local-development-only@localhost:5432/gpu_assistant_test uv run --project backend pytest backend/tests -q
+```
+
+The fixture rejects other database names/backends. Inventory fixture transactions roll back; telemetry tests clean their own records. Without `TEST_DATABASE_URL`, database checks are explicitly skipped. Never use the application database for tests.
+
+With the original fixture and real services running, execute functional and browser checks sequentially:
+
+```bash
+uv run --project backend python backend/scripts/smoke_chat.py --base-url http://localhost:8080
+cd frontend
+npx playwright install chromium
+npm run test:e2e
+```
+
+Browser tests combine real SQL/Ollama scenarios with **explicit client-only HTTP fixtures** for recovery states; production has no mock mode. They also audit WCAG A/AA rules with axe in Chromium. `CHAT_BASE_URL` overrides the default browser target. Results/screenshots stay in ignored `frontend/test-results/`. Automated accessibility checks do not replace human assessment.
+
+To develop the frontend with hot reload, run `npm --prefix frontend run dev` alongside the API on 8000; open http://127.0.0.1:5173. Vite proxies `/api`, `/health` and `/ready`. Fonts are bundled locally; [JetBrains Mono OFL](frontend/public/jetbrains-mono-OFL.txt) is included.
+
+For a host backend instead of the API container, use the `.env` host DB/Ollama URLs and:
+
+```bash
 uv run --project backend alembic -c backend/alembic.ini upgrade head
 uv run --project backend python -m app.db.seed
 uv run --project backend uvicorn app.main:app --host 127.0.0.1 --port 8000
 ```
 
-`DATABASE_URL` in `.env` must point to the local DB port. Compose sets the internal database host to `db` independently. Defaults are local development credentials; use matching URL-encoded credentials if changing the connection URL. `POSTGRES_PORT` controls the published database port, not the internal container port.
+For a host backend, update `DATABASE_URL` and `OLLAMA_BASE_URL` if their published ports differ from the defaults.
 
-## Inventory API
+Base `compose.yaml` can instead connect to an existing host Ollama through `OLLAMA_CONTAINER_BASE_URL`; Linux host binding/firewall must permit that connection. The two-file Compose setup above avoids that host-routing dependency.
 
-All endpoints below are read-only. OpenAPI at `/docs` includes query parameters and typed successful responses.
+## Updates, logs and fixture
 
-| Method | Route | Purpose |
-|---|---|---|
-| GET | `/health` | Process liveness; does not require PostgreSQL or Ollama |
-| GET | `/ready` | Checks inventory tables and pgvector; Ollama is not required in D00 |
-| GET | `/api/v1/gpus/models` | Canonical models, VRAM per device and counts by state |
-| GET | `/api/v1/gpus/devices` | Devices filtered by model, inclusive minimum VRAM and state |
-| GET | `/api/v1/gpus/summary` | Overall and per-model inventory counts |
-| GET | `/api/v1/gpus/availability` | At-least quantity check and eligible device identifiers |
-
-Examples:
+After code or schema changes, with dependencies running:
 
 ```bash
-curl http://localhost:8000/api/v1/gpus/summary
-curl 'http://localhost:8000/api/v1/gpus/devices?model=A100&min_memory_gb=80&status=AVAILABLE'
-curl 'http://localhost:8000/api/v1/gpus/availability?model=A100&quantity=2'
+docker compose -f compose.yaml -f compose.ollama.yaml build api frontend
+docker compose -f compose.yaml -f compose.ollama.yaml run --rm --no-deps migrate
+docker compose -f compose.yaml -f compose.ollama.yaml up -d --no-deps --force-recreate api frontend
+docker compose -f compose.yaml -f compose.ollama.yaml logs api migrate frontend
 ```
 
-The last request returns the following facts, plus a real `queried_at` timestamp:
+Explicit recreation avoids a stale application image observed with the local Podman Compose provider. The Nginx proxy refreshes internal API DNS addresses after restart.
 
-```json
-{
-  "simulated": true,
-  "quantity": 2,
-  "model": "NVIDIA A100",
-  "min_memory_gb": null,
-  "total": 4,
-  "available": 2,
-  "can_allocate": true,
-  "eligible_identifiers": ["A100-01", "A100-02"]
-}
-```
-
-`can_allocate` describes the snapshot; it is not a reservation. Models accept case-insensitive canonical names and short aliases such as `A100` or `RTX 4090`, with surrounding/repeated whitespace normalized. Unknown models return 404; a known model with no matching/free devices returns a successful response with zero counts. Filters intersect. Memory is always per device, never summed to satisfy a single-device requirement.
-
-Valid states: `AVAILABLE`, `IN_USE`, `MAINTENANCE`. Quantity must be a positive integer; minimum VRAM must be a nonnegative integer. Invalid parameters return 422. Inventory responses contain `simulated: true` and a timezone-aware `queried_at` (query time). Device `updated_at` records the last database change through the application/fixture; it is not live monitoring. Unknown `available_from` values are null.
-
-API transactions use PostgreSQL read-only mode and a repeatable snapshot. The database enforces memory, state, uniqueness and foreign-key constraints. Alembic and fixture commands use separate write sessions. Statement timeout is 5 seconds and connection timeout is 3 seconds. SQL is constructed through SQLAlchemy bound parameters; users cannot submit SQL.
-
-Errors follow this envelope; request IDs are also returned in `X-Request-ID`:
-
-```json
-{"error": {"code": "unknown_model", "message": "The requested GPU model is not in the inventory.", "request_id": "request UUID"}}
-```
-
-Dependency errors return 503 and unexpected errors return a sanitized 500. Raw SQL, credentials and exception messages are not returned. CORS allows configured local frontend origins.
-
-## Tests
+Normal seeding preserves existing states. For an intentional development-only inventory reset:
 
 ```bash
-uv run --project backend ruff check backend
-uv run --project backend ruff format --check backend
-uv run --project backend pytest backend/tests -m 'not integration'
+docker compose -f compose.yaml -f compose.ollama.yaml run --rm migrate python -m app.db.seed --reset --confirm-reset RESET_SIMULATED_INVENTORY
 ```
 
-For integration tests, first create an **empty dedicated PostgreSQL database** named `gpu_assistant_test` using the same pgvector-enabled server:
+There is no inventory mutation/reset HTTP endpoint. `docker compose -f compose.yaml -f compose.ollama.yaml down` stops the stack and preserves its database volume.
 
-```bash
-docker compose exec db createdb -U gpu_assistant gpu_assistant_test
-TEST_DATABASE_URL=postgresql+psycopg://gpu_assistant:local-development-only@localhost:5432/gpu_assistant_test uv run --project backend pytest backend/tests
-```
+## Documentation
 
-Integration tests migrate that database and roll back each fixture transaction. The test connection must be PostgreSQL and the database name must end in `_test`; production/application databases are rejected. Without `TEST_DATABASE_URL`, integration tests are explicitly skipped. A skipped suite does not verify PostgreSQL acceptance. Never point tests to an existing populated database.
-
-## Seed and explicit development reset
-
-The standard seed inserts missing records without overwriting existing states:
-
-```bash
-docker compose run --rm migrate python -m app.db.seed
-```
-
-For an intentional reset of the **simulated development inventory**, use both flags:
-
-```bash
-docker compose run --rm migrate python -m app.db.seed --reset --confirm-reset RESET_SIMULATED_INVENTORY
-```
-
-There is no mutation or reset HTTP endpoint.
-
-## Optional local model compatibility check
-
-Ollama is not required for inventory HTTP endpoints. The original isolated tool-selection script remains available for diagnostics. For a host Ollama installation, start the service, pull the configured model and sync dependencies:
-
-```bash
-OLLAMA_MODELS="$PWD/.tools/ollama-models" ollama serve
-```
-
-In another terminal:
-
-```bash
-ollama pull qwen3:4b-instruct-2507-q4_K_M
-uv sync --project backend --frozen --group smoke
-uv run --project backend --group smoke python backend/scripts/smoke_tool_calling.py
-```
-
-Use the original fixture for this check. It requests a real tool selection from Qwen3 through the LlamaIndex Ollama adapter, validates tool name/model/quantity and executes the inventory service against PostgreSQL. It does not implement production chat or establish agent accuracy. Thinking is disabled; context is 4096 tokens; one tool is offered; the configured chat timeout bounds the model call. Output contains only validated calls/evidence and version metadata, with no reasoning trace.
-
-`OLLAMA_BASE_URL` defaults to `http://localhost:11434` on the host. Base Compose uses `OLLAMA_CONTAINER_BASE_URL` (default `http://host.docker.internal:11434`) for chat; Linux host binding/firewall must allow that container connection before chat can use it. The D00 smoke script runs on the host. The optional Ollama Compose deployment uses internal service DNS instead of host routing. Ollama model memory and CPU/GPU requirements depend on the installed model and available hardware.
-
-## Repository walkthrough
-
-For a file-by-file explanation in Portuguese, implemented features and a request-flow diagram, see the [repository and implementation guide](docs/REPOSITORY_GUIDE.md).
-
-## Project structure and decisions
-
-```text
-backend/app/api/             HTTP routing
-backend/app/services/        Inventory rules and typed results
-backend/app/repositories/    SQLAlchemy queries
-backend/app/db/              Models, sessions and fixture commands
-backend/app/schemas/         Validated input and response contracts
-backend/alembic/             Versioned PostgreSQL migrations
-backend/tests/               Unit and real PostgreSQL integration tests
-backend/scripts/             Opt-in model compatibility check
-docs/                       Requirements, architecture, delivery and evaluation plans
-```
-
-See [requirements](docs/REQUIREMENTS.md), [architecture](docs/ARCHITECTURE.md), [decision record](docs/adr/001-architecture.md), [delivery plan](docs/IMPLEMENTATION_PLAN.md) and [verification record](docs/D00_VALIDATION.md).
-
-The application uses a Python/FastAPI modular monolith and PostgreSQL with pgvector. SQL handles inventory, and future vector retrieval handles technical notes. Qwen3/Ollama/LlamaIndex implement the bounded conversational integration; see ADR 002 for the constrained tool exposure. PostgreSQL keeps structured and future vector storage together; no separate vector database or distributed workers are needed. Experiment results remain [not run](docs/BENCHMARK.md) until the benchmark is implemented and executed.
+- [D03 verification](docs/D03_VALIDATION.md): actual checks, clean setup, artifacts and limits.
+- [Demo and acceptance checklist](docs/DEMO.md): presentation and requirements mapping.
+- [Repository guide](docs/REPOSITORY_GUIDE.md): file responsibilities in Portuguese.
+- [Requirements](docs/REQUIREMENTS.md), [architecture](docs/ARCHITECTURE.md), [delivery plan](docs/IMPLEMENTATION_PLAN.md), [UI guidelines](docs/UI_GUIDELINES.md).
+- Historical verification: [D00](docs/D00_VALIDATION.md), [D01](docs/D01_VALIDATION.md), [D02](docs/D02_VALIDATION.md).
+- [Evaluation methodology](docs/EVALUATION.md) and [benchmark template](docs/BENCHMARK.md): comparative experiments remain **not run**.

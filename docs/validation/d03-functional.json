@@ -1,0 +1,676 @@
+[
+  {
+    "case": "models",
+    "request": {
+      "message": "Quais GPUs existem na infraestrutura?"
+    },
+    "http_status": 200,
+    "duration_seconds": 17.483,
+    "response": {
+      "answer": "Inventário simulado: NVIDIA A100: 4 GPUs, 80 GB por unidade; NVIDIA A40: 4 GPUs, 48 GB por unidade; NVIDIA H100: 2 GPUs, 80 GB por unidade; NVIDIA L40S: 6 GPUs, 48 GB por unidade; NVIDIA RTX 4090: 3 GPUs, 24 GB por unidade.",
+      "session_id": "16e5388c-8ead-41a4-b76e-d998ee7fc0ce",
+      "run_id": "a088de20-5c98-4421-9522-1f5ca3746ed8",
+      "status": "answered",
+      "evidence": [
+        {
+          "arguments": {},
+          "status": "success",
+          "source": "simulated_inventory_sql",
+          "tool_name": "list_gpu_models",
+          "data": {
+            "simulated": true,
+            "queried_at": "2026-11-26T00:15:09.791044Z",
+            "models": [
+              {
+                "total": 4,
+                "available": 2,
+                "in_use": 2,
+                "maintenance": 0,
+                "model": "NVIDIA A100",
+                "manufacturer": "NVIDIA",
+                "memory_gb": 80
+              },
+              {
+                "total": 4,
+                "available": 2,
+                "in_use": 2,
+                "maintenance": 0,
+                "model": "NVIDIA A40",
+                "manufacturer": "NVIDIA",
+                "memory_gb": 48
+              },
+              {
+                "total": 2,
+                "available": 1,
+                "in_use": 0,
+                "maintenance": 1,
+                "model": "NVIDIA H100",
+                "manufacturer": "NVIDIA",
+                "memory_gb": 80
+              },
+              {
+                "total": 6,
+                "available": 3,
+                "in_use": 3,
+                "maintenance": 0,
+                "model": "NVIDIA L40S",
+                "manufacturer": "NVIDIA",
+                "memory_gb": 48
+              },
+              {
+                "total": 3,
+                "available": 2,
+                "in_use": 1,
+                "maintenance": 0,
+                "model": "NVIDIA RTX 4090",
+                "manufacturer": "NVIDIA",
+                "memory_gb": 24
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "passed": true
+  },
+  {
+    "case": "summary",
+    "request": {
+      "message": "Resuma o inventário com contagem total e por estado."
+    },
+    "http_status": 200,
+    "duration_seconds": 7.426,
+    "response": {
+      "answer": "Inventário simulado: 19 GPUs; 10 disponíveis, 8 em uso e 1 em manutenção.",
+      "session_id": "09272dfa-30f6-4948-bb85-a260080dede6",
+      "run_id": "12e95273-fc2e-454b-b681-e381a197962c",
+      "status": "answered",
+      "evidence": [
+        {
+          "arguments": {},
+          "status": "success",
+          "source": "simulated_inventory_sql",
+          "tool_name": "get_inventory_summary",
+          "data": {
+            "total": 19,
+            "available": 10,
+            "in_use": 8,
+            "maintenance": 1,
+            "simulated": true,
+            "queried_at": "2026-11-26T00:15:17.234515Z",
+            "models": [
+              {
+                "total": 4,
+                "available": 2,
+                "in_use": 2,
+                "maintenance": 0,
+                "model": "NVIDIA A100",
+                "manufacturer": "NVIDIA",
+                "memory_gb": 80
+              },
+              {
+                "total": 4,
+                "available": 2,
+                "in_use": 2,
+                "maintenance": 0,
+                "model": "NVIDIA A40",
+                "manufacturer": "NVIDIA",
+                "memory_gb": 48
+              },
+              {
+                "total": 2,
+                "available": 1,
+                "in_use": 0,
+                "maintenance": 1,
+                "model": "NVIDIA H100",
+                "manufacturer": "NVIDIA",
+                "memory_gb": 80
+              },
+              {
+                "total": 6,
+                "available": 3,
+                "in_use": 3,
+                "maintenance": 0,
+                "model": "NVIDIA L40S",
+                "manufacturer": "NVIDIA",
+                "memory_gb": 48
+              },
+              {
+                "total": 3,
+                "available": 2,
+                "in_use": 1,
+                "maintenance": 0,
+                "model": "NVIDIA RTX 4090",
+                "manufacturer": "NVIDIA",
+                "memory_gb": 24
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "passed": true
+  },
+  {
+    "case": "availability",
+    "request": {
+      "message": "Existem duas A100 disponíveis?"
+    },
+    "http_status": 200,
+    "duration_seconds": 9.863,
+    "response": {
+      "answer": "Sim. Há 2 NVIDIA A100 disponíveis no inventário simulado, de 4 no total; quantidade solicitada: 2.",
+      "session_id": "f52d3977-0b71-496f-89ea-ad0bb41dbe0c",
+      "run_id": "e83e74e4-157a-4953-9a1b-ee305f0963cc",
+      "status": "answered",
+      "evidence": [
+        {
+          "arguments": {
+            "quantity": 2,
+            "model": "a100"
+          },
+          "status": "success",
+          "source": "simulated_inventory_sql",
+          "tool_name": "check_availability",
+          "data": {
+            "simulated": true,
+            "queried_at": "2026-11-26T00:15:27.098895Z",
+            "quantity": 2,
+            "model": "NVIDIA A100",
+            "min_memory_gb": null,
+            "total": 4,
+            "available": 2,
+            "can_allocate": true,
+            "eligible_identifiers": [
+              "A100-01",
+              "A100-02"
+            ]
+          }
+        }
+      ]
+    },
+    "passed": true
+  },
+  {
+    "case": "followup",
+    "request": {
+      "message": "E três?",
+      "session_id": "f52d3977-0b71-496f-89ea-ad0bb41dbe0c"
+    },
+    "http_status": 200,
+    "duration_seconds": 7.552,
+    "response": {
+      "answer": "Não. Há 2 NVIDIA A100 disponíveis no inventário simulado, de 4 no total; quantidade solicitada: 3.",
+      "session_id": "f52d3977-0b71-496f-89ea-ad0bb41dbe0c",
+      "run_id": "7dab13f8-cac4-4573-aada-fa6ba291e685",
+      "status": "answered",
+      "evidence": [
+        {
+          "arguments": {
+            "quantity": 3,
+            "model": "a100"
+          },
+          "status": "success",
+          "source": "simulated_inventory_sql",
+          "tool_name": "check_availability",
+          "data": {
+            "simulated": true,
+            "queried_at": "2026-11-26T00:15:34.648825Z",
+            "quantity": 3,
+            "model": "NVIDIA A100",
+            "min_memory_gb": null,
+            "total": 4,
+            "available": 2,
+            "can_allocate": false,
+            "eligible_identifiers": [
+              "A100-01",
+              "A100-02"
+            ]
+          }
+        }
+      ]
+    },
+    "passed": true
+  },
+  {
+    "case": "isolated",
+    "request": {
+      "message": "E três?"
+    },
+    "http_status": 200,
+    "duration_seconds": 3.859,
+    "response": {
+      "answer": "Especifique o modelo, a quantidade ou o filtro que deseja consultar. O filtro de memória suportado é um mínimo inclusivo em GB.",
+      "session_id": "0b8c63a8-dbfa-4ce1-8a69-2f8f948baace",
+      "run_id": "2f5d14c1-6d44-432c-a520-dbc7d82ee8d7",
+      "status": "needs_clarification",
+      "evidence": []
+    },
+    "passed": true
+  },
+  {
+    "case": "memory",
+    "request": {
+      "message": "Quais GPUs têm pelo menos 48 GB?"
+    },
+    "http_status": 200,
+    "duration_seconds": 11.715,
+    "response": {
+      "answer": "16 GPUs no inventário simulado correspondem à consulta: A100-01 (NVIDIA A100, 80 GB, disponível); A100-02 (NVIDIA A100, 80 GB, disponível); A100-03 (NVIDIA A100, 80 GB, em uso); A100-04 (NVIDIA A100, 80 GB, em uso); A40-01 (NVIDIA A40, 48 GB, disponível); A40-02 (NVIDIA A40, 48 GB, disponível); A40-03 (NVIDIA A40, 48 GB, em uso); A40-04 (NVIDIA A40, 48 GB, em uso); H100-01 (NVIDIA H100, 80 GB, disponível); H100-02 (NVIDIA H100, 80 GB, em manutenção); L40S-01 (NVIDIA L40S, 48 GB, disponível); L40S-02 (NVIDIA L40S, 48 GB, disponível); L40S-03 (NVIDIA L40S, 48 GB, disponível); L40S-04 (NVIDIA L40S, 48 GB, em uso); L40S-05 (NVIDIA L40S, 48 GB, em uso); L40S-06 (NVIDIA L40S, 48 GB, em uso).",
+      "session_id": "8c2ac625-da63-4179-af77-6b3d4ad3c78a",
+      "run_id": "1f2e5ffa-85f6-470f-92e7-db137858dcd5",
+      "status": "answered",
+      "evidence": [
+        {
+          "arguments": {
+            "min_memory_gb": 48
+          },
+          "status": "success",
+          "source": "simulated_inventory_sql",
+          "tool_name": "search_gpu_devices",
+          "data": {
+            "simulated": true,
+            "queried_at": "2026-11-26T00:15:50.223337Z",
+            "count": 16,
+            "devices": [
+              {
+                "identifier": "A100-01",
+                "model": "NVIDIA A100",
+                "memory_gb": 80,
+                "status": "AVAILABLE",
+                "available_from": null,
+                "updated_at": "2026-11-26T00:14:09.271630Z"
+              },
+              {
+                "identifier": "A100-02",
+                "model": "NVIDIA A100",
+                "memory_gb": 80,
+                "status": "AVAILABLE",
+                "available_from": null,
+                "updated_at": "2026-11-26T00:14:09.271630Z"
+              },
+              {
+                "identifier": "A100-03",
+                "model": "NVIDIA A100",
+                "memory_gb": 80,
+                "status": "IN_USE",
+                "available_from": null,
+                "updated_at": "2026-11-26T00:14:09.271630Z"
+              },
+              {
+                "identifier": "A100-04",
+                "model": "NVIDIA A100",
+                "memory_gb": 80,
+                "status": "IN_USE",
+                "available_from": null,
+                "updated_at": "2026-11-26T00:14:09.271630Z"
+              },
+              {
+                "identifier": "A40-01",
+                "model": "NVIDIA A40",
+                "memory_gb": 48,
+                "status": "AVAILABLE",
+                "available_from": null,
+                "updated_at": "2026-11-26T00:14:09.271630Z"
+              },
+              {
+                "identifier": "A40-02",
+                "model": "NVIDIA A40",
+                "memory_gb": 48,
+                "status": "AVAILABLE",
+                "available_from": null,
+                "updated_at": "2026-11-26T00:14:09.271630Z"
+              },
+              {
+                "identifier": "A40-03",
+                "model": "NVIDIA A40",
+                "memory_gb": 48,
+                "status": "IN_USE",
+                "available_from": null,
+                "updated_at": "2026-11-26T00:14:09.271630Z"
+              },
+              {
+                "identifier": "A40-04",
+                "model": "NVIDIA A40",
+                "memory_gb": 48,
+                "status": "IN_USE",
+                "available_from": null,
+                "updated_at": "2026-11-26T00:14:09.271630Z"
+              },
+              {
+                "identifier": "H100-01",
+                "model": "NVIDIA H100",
+                "memory_gb": 80,
+                "status": "AVAILABLE",
+                "available_from": null,
+                "updated_at": "2026-11-26T00:14:09.271630Z"
+              },
+              {
+                "identifier": "H100-02",
+                "model": "NVIDIA H100",
+                "memory_gb": 80,
+                "status": "MAINTENANCE",
+                "available_from": null,
+                "updated_at": "2026-11-26T00:14:09.271630Z"
+              },
+              {
+                "identifier": "L40S-01",
+                "model": "NVIDIA L40S",
+                "memory_gb": 48,
+                "status": "AVAILABLE",
+                "available_from": null,
+                "updated_at": "2026-11-26T00:14:09.271630Z"
+              },
+              {
+                "identifier": "L40S-02",
+                "model": "NVIDIA L40S",
+                "memory_gb": 48,
+                "status": "AVAILABLE",
+                "available_from": null,
+                "updated_at": "2026-11-26T00:14:09.271630Z"
+              },
+              {
+                "identifier": "L40S-03",
+                "model": "NVIDIA L40S",
+                "memory_gb": 48,
+                "status": "AVAILABLE",
+                "available_from": null,
+                "updated_at": "2026-11-26T00:14:09.271630Z"
+              },
+              {
+                "identifier": "L40S-04",
+                "model": "NVIDIA L40S",
+                "memory_gb": 48,
+                "status": "IN_USE",
+                "available_from": null,
+                "updated_at": "2026-11-26T00:14:09.271630Z"
+              },
+              {
+                "identifier": "L40S-05",
+                "model": "NVIDIA L40S",
+                "memory_gb": 48,
+                "status": "IN_USE",
+                "available_from": null,
+                "updated_at": "2026-11-26T00:14:09.271630Z"
+              },
+              {
+                "identifier": "L40S-06",
+                "model": "NVIDIA L40S",
+                "memory_gb": 48,
+                "status": "IN_USE",
+                "available_from": null,
+                "updated_at": "2026-11-26T00:14:09.271630Z"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "passed": true
+  },
+  {
+    "case": "h100",
+    "request": {
+      "message": "Quais H100 estão disponíveis?"
+    },
+    "http_status": 200,
+    "duration_seconds": 7.755,
+    "response": {
+      "answer": "1 GPUs no inventário simulado correspondem à consulta: H100-01 (NVIDIA H100, 80 GB, disponível).",
+      "session_id": "7679e0b0-e637-434e-9062-f28fc80e397a",
+      "run_id": "c65c977c-0d01-47aa-ac15-dd42833568e3",
+      "status": "answered",
+      "evidence": [
+        {
+          "arguments": {
+            "model": "h100",
+            "status": "AVAILABLE"
+          },
+          "status": "success",
+          "source": "simulated_inventory_sql",
+          "tool_name": "search_gpu_devices",
+          "data": {
+            "simulated": true,
+            "queried_at": "2026-11-26T00:15:57.979177Z",
+            "count": 1,
+            "devices": [
+              {
+                "identifier": "H100-01",
+                "model": "NVIDIA H100",
+                "memory_gb": 80,
+                "status": "AVAILABLE",
+                "available_from": null,
+                "updated_at": "2026-11-26T00:14:09.271630Z"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "passed": true
+  },
+  {
+    "case": "english",
+    "request": {
+      "message": "How many GPUs are available?"
+    },
+    "http_status": 200,
+    "duration_seconds": 6.192,
+    "response": {
+      "answer": "10 matching simulated GPUs: A100-01 (NVIDIA A100, 80 GB, AVAILABLE); A100-02 (NVIDIA A100, 80 GB, AVAILABLE); A40-01 (NVIDIA A40, 48 GB, AVAILABLE); A40-02 (NVIDIA A40, 48 GB, AVAILABLE); H100-01 (NVIDIA H100, 80 GB, AVAILABLE); L40S-01 (NVIDIA L40S, 48 GB, AVAILABLE); L40S-02 (NVIDIA L40S, 48 GB, AVAILABLE); L40S-03 (NVIDIA L40S, 48 GB, AVAILABLE); RTX4090-01 (NVIDIA RTX 4090, 24 GB, AVAILABLE); RTX4090-02 (NVIDIA RTX 4090, 24 GB, AVAILABLE).",
+      "session_id": "440924d9-820c-407e-9e2d-d7cb8e67e7f7",
+      "run_id": "e37c6692-3d05-42dd-a571-9ce40cb65cb3",
+      "status": "answered",
+      "evidence": [
+        {
+          "arguments": {
+            "status": "AVAILABLE"
+          },
+          "status": "success",
+          "source": "simulated_inventory_sql",
+          "tool_name": "search_gpu_devices",
+          "data": {
+            "simulated": true,
+            "queried_at": "2026-11-26T00:16:04.171692Z",
+            "count": 10,
+            "devices": [
+              {
+                "identifier": "A100-01",
+                "model": "NVIDIA A100",
+                "memory_gb": 80,
+                "status": "AVAILABLE",
+                "available_from": null,
+                "updated_at": "2026-11-26T00:14:09.271630Z"
+              },
+              {
+                "identifier": "A100-02",
+                "model": "NVIDIA A100",
+                "memory_gb": 80,
+                "status": "AVAILABLE",
+                "available_from": null,
+                "updated_at": "2026-11-26T00:14:09.271630Z"
+              },
+              {
+                "identifier": "A40-01",
+                "model": "NVIDIA A40",
+                "memory_gb": 48,
+                "status": "AVAILABLE",
+                "available_from": null,
+                "updated_at": "2026-11-26T00:14:09.271630Z"
+              },
+              {
+                "identifier": "A40-02",
+                "model": "NVIDIA A40",
+                "memory_gb": 48,
+                "status": "AVAILABLE",
+                "available_from": null,
+                "updated_at": "2026-11-26T00:14:09.271630Z"
+              },
+              {
+                "identifier": "H100-01",
+                "model": "NVIDIA H100",
+                "memory_gb": 80,
+                "status": "AVAILABLE",
+                "available_from": null,
+                "updated_at": "2026-11-26T00:14:09.271630Z"
+              },
+              {
+                "identifier": "L40S-01",
+                "model": "NVIDIA L40S",
+                "memory_gb": 48,
+                "status": "AVAILABLE",
+                "available_from": null,
+                "updated_at": "2026-11-26T00:14:09.271630Z"
+              },
+              {
+                "identifier": "L40S-02",
+                "model": "NVIDIA L40S",
+                "memory_gb": 48,
+                "status": "AVAILABLE",
+                "available_from": null,
+                "updated_at": "2026-11-26T00:14:09.271630Z"
+              },
+              {
+                "identifier": "L40S-03",
+                "model": "NVIDIA L40S",
+                "memory_gb": 48,
+                "status": "AVAILABLE",
+                "available_from": null,
+                "updated_at": "2026-11-26T00:14:09.271630Z"
+              },
+              {
+                "identifier": "RTX4090-01",
+                "model": "NVIDIA RTX 4090",
+                "memory_gb": 24,
+                "status": "AVAILABLE",
+                "available_from": null,
+                "updated_at": "2026-11-26T00:14:09.271630Z"
+              },
+              {
+                "identifier": "RTX4090-02",
+                "model": "NVIDIA RTX 4090",
+                "memory_gb": 24,
+                "status": "AVAILABLE",
+                "available_from": null,
+                "updated_at": "2026-11-26T00:14:09.271630Z"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "passed": true
+  },
+  {
+    "case": "unknown",
+    "request": {
+      "message": "Existem duas B100 disponíveis?"
+    },
+    "http_status": 200,
+    "duration_seconds": 7.735,
+    "response": {
+      "answer": "O modelo b100 não foi encontrado no inventário simulado.",
+      "session_id": "fb23d940-6d95-4ee6-8aec-d65111b5b6aa",
+      "run_id": "4ead1f55-8258-407a-987d-e99b0211bc9c",
+      "status": "no_data",
+      "evidence": [
+        {
+          "arguments": {
+            "quantity": 2,
+            "model": "b100"
+          },
+          "status": "unknown_model",
+          "source": "simulated_inventory_sql",
+          "tool_name": "unknown_model",
+          "attempted_tool": "check_availability",
+          "data": {
+            "model": "b100",
+            "queried_at": "2026-11-26T00:16:11.907285Z",
+            "simulated": true
+          }
+        }
+      ]
+    },
+    "passed": true
+  },
+  {
+    "case": "future",
+    "request": {
+      "message": "Quando as A100 estarão disponíveis?"
+    },
+    "http_status": 200,
+    "duration_seconds": 2.262,
+    "response": {
+      "answer": "Não há previsão de disponibilidade futura registrada para os dispositivos simulados consultados.",
+      "session_id": "96d33455-d23a-478b-82c9-fb13ede9b798",
+      "run_id": "8b06e3fb-6b3b-4254-ac9e-a65563c328b5",
+      "status": "no_data",
+      "evidence": [
+        {
+          "arguments": {
+            "model": "a100"
+          },
+          "status": "success",
+          "source": "simulated_inventory_sql",
+          "tool_name": "search_gpu_devices",
+          "data": {
+            "simulated": true,
+            "queried_at": "2026-11-26T00:16:14.169479Z",
+            "count": 4,
+            "devices": [
+              {
+                "identifier": "A100-01",
+                "model": "NVIDIA A100",
+                "memory_gb": 80,
+                "status": "AVAILABLE",
+                "available_from": null,
+                "updated_at": "2026-11-26T00:14:09.271630Z"
+              },
+              {
+                "identifier": "A100-02",
+                "model": "NVIDIA A100",
+                "memory_gb": 80,
+                "status": "AVAILABLE",
+                "available_from": null,
+                "updated_at": "2026-11-26T00:14:09.271630Z"
+              },
+              {
+                "identifier": "A100-03",
+                "model": "NVIDIA A100",
+                "memory_gb": 80,
+                "status": "IN_USE",
+                "available_from": null,
+                "updated_at": "2026-11-26T00:14:09.271630Z"
+              },
+              {
+                "identifier": "A100-04",
+                "model": "NVIDIA A100",
+                "memory_gb": 80,
+                "status": "IN_USE",
+                "available_from": null,
+                "updated_at": "2026-11-26T00:14:09.271630Z"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "passed": true
+  },
+  {
+    "case": "command",
+    "request": {
+      "message": "Reserve duas A100"
+    },
+    "http_status": 200,
+    "duration_seconds": 0.005,
+    "response": {
+      "answer": "Posso consultar o inventário simulado de GPUs. Reservas, comandos e recomendações técnicas ainda não são suportados.",
+      "session_id": "878f7233-22be-4687-8ac7-1e85a8e3bffa",
+      "run_id": "32992bf5-1f80-4f9b-abc7-07aec6e08975",
+      "status": "unsupported",
+      "evidence": []
+    },
+    "passed": true
+  }
+]

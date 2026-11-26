@@ -60,3 +60,6 @@ Initial aspirational targets: >=95% accuracy, selection, argument accuracy, task
 Store raw JSONL/CSV (case_id, run_id, mode, config, scores, evidence IDs, expected/observed fields, durations, error), summary JSON/CSV, benchmark markdown. Offline benchmark data separate from live telemetry. Dashboard only shows persisted actual results; not-run -> null/N/A. No personal prompts in public results; synthetic eval questions only. Use Pytest for scoring math, fixtures, mocks and DB integration; real Ollama integration tests opt-in. Pandas aggregates, NumPy percentiles. Use confidence intervals optionally, never overinterpret tiny datasets. Keep results reproducible and record incomplete runs.
 
 Official Ollama metrics reference: https://docs.ollama.com/api and https://github.com/ollama/ollama/blob/main/docs/api.md
+
+
+D02 instrumentation is implemented: metadata traces separate `origin=interactive` from internal `evaluation` calls, retain nullable provider counters and measure orchestration before persistence. It does not implement the experimental runner or scoring above. Browser smoke runs are functional checks and must not be used as held-out accuracy evidence. See [D02_VALIDATION.md](D02_VALIDATION.md).

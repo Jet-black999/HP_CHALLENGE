@@ -1,11 +1,28 @@
-# Matrix Minimalist UI
+# GPU inventory console — UI guidelines
 
-React + TypeScript + Vite, Tailwind, Lucide, Recharts. English UI labels initially, PT/EN chat. Minimal, responsive, keyboard accessible. Avoid animated Matrix rain, excessive neon/glow, or decorative graphics. Use accessible contrast and labels beyond color.
+Current direction approved by the candidate in D03: a restrained CLI-inspired interface, using [Hack Brasil](https://hackbrasil.com/) as a reference for monochrome composition, monospaced typography and fine borders. This supersedes the earlier large slogan/green-surface treatment. Do not copy the reference brand, text, animation or assets.
 
-Palette: background #090d0b; surface #101913; primary #22c55e; accent #86efac; text #dcfce7; muted #8da99a; border #244031. Inter for prose, JetBrains Mono for technical values/labels (local fallback if fonts not present; no remote asset requirement).
+## Visual system
 
-Chat home: top header GPU Assistant and simulated/local indicator; central prompt, 3–4 example queries (clickable), chat history, input/send, loading and clear error/retry, evidence/source details; optional run ID and timings. Keep navigation below chat to Assistant / Dashboard. Preserve session on view change. Non-streaming initial response; no fake typing/metrics.
+- Background `#080908`, surface `#0d0f0d`, text `#e5e5df`, muted `#9b9e95`, accent `#4ade80`, border `#292e29`.
+- JetBrains Mono 400/500 throughout, bundled via `@fontsource/jetbrains-mono`; no runtime font CDN. Include its SIL OFL notice in `public/jetbrains-mono-OFL.txt`.
+- Flat surfaces, fine rectangular borders, minimal corner rounding. No gradients, marketing slogans, repeated badges, animated rain or fake typing.
+- Header: `>_ gpu-assistant` and one explicit Simulated inventory label. Home: GPU inventory title, short usage sentence and four numbered shortcuts with useful descriptions.
+- Keep existing shortcut behavior: click populates input, Enter sends. Preserve input/history/evidence/recovery functionality.
+- Transcript uses user/assistant labels and plain text. Keep messages readable, with wrapping and comfortable spacing. Do not repeat internal response-state labels after every answer.
+- Keep source details collapsed by default. Tool/filter/time/device IDs, raw JSON and execution metadata remain available on demand. Error IDs belong under Request details.
+- Composer shows its prompt, send button, keyboard hint and character count or read-only indication. Avoid repeating model/framework/SQL stack labels in the primary task flow.
 
-Dashboard: Infrastructure (19 GPUs, availability, in-use, maintenance, by model, device table, last update, clearly simulated). AI Performance (live operational telemetry and separate benchmark results; accuracy, tool accuracy, hallucination, retrieval metrics, P50/P95, tokens, errors). Include sample counts, mode, run date, missing values as not measured, no fabricated values. If no runs show clear empty state. Chart labels and legend accessible.
+## Behavior and accessibility
 
-Acceptance: mobile and desktop layout, keyboard navigation/focus, visible states for backend unavailable, clean UI build/typecheck, actual endpoint-driven values. UI cannot write to inventory. Keep minimal chat usable before dashboard.
+English UI; backend supports PT/EN. Enter sends, Shift+Enter adds a newline; composition input must not submit prematurely. Trim input, enforce 2000 characters and prevent duplicate sends. Restore focus after completion. New conversation resets local context and is disabled during a pending request.
+
+Retain ten pairs in tab sessionStorage. A pending request restores as interrupted and never resends automatically. Unknown/expired server sessions require an explicit new conversation. Display storage unavailability. Runtime response/storage guards must reject malformed nested evidence rather than crashing the screen.
+
+Show loading and clear actionable errors; respect Retry-After, offer manual retry and expose request details when available. Never imply a successful query after a dependency failure. Process liveness does not prove model readiness.
+
+Use semantic labels, visible keyboard focus and a skip-to-message link. Check 320/375/768/1440px layouts, no horizontal overflow, and normal document flow so the composer cannot cover cards or responses. Input uses 16px text on small screens to avoid mobile autozoom. Honor prefers-reduced-motion. Audit WCAG A/AA rules with axe, while documenting that automated checks do not replace human accessibility testing.
+
+## Scope
+
+D03 retains the minimal chat. Recharts/dashboard, RAG and experiment panels are future deliveries. Any future metric must come from actual data, with sample sizes, periods and missing values. Do not add decorative telemetry, simulated performance values or inactive navigation.
