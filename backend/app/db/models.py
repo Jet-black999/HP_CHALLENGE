@@ -3,8 +3,10 @@ from enum import StrEnum
 from uuid import UUID
 
 from sqlalchemy import CheckConstraint, DateTime, ForeignKey, String, func
-from sqlalchemy.dialects.postgresql import JSONB
+from sqlalchemy.dialects.postgresql import ARRAY, JSONB
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
+
+from app.db.vector import Vector
 
 
 class DeviceStatus(StrEnum):
@@ -89,3 +91,26 @@ class ToolCall(CallColumns, Base):
 
 class LLMCall(CallColumns, Base):
     __tablename__ = "llm_calls"
+
+
+class Document(Base):
+    __tablename__ = "documents"
+
+    id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    title: Mapped[str] = mapped_column(String(256))
+    source_url: Mapped[str] = mapped_column(String(2048))
+    source_version: Mapped[str] = mapped_column(String(128))
+    checksum: Mapped[str] = mapped_column(String(64))
+    embedding_digest: Mapped[str] = mapped_column(String(64))
+
+
+class DocumentChunk(Base):
+    __tablename__ = "document_chunks"
+
+    id: Mapped[str] = mapped_column(String(128), primary_key=True)
+    document_id: Mapped[str] = mapped_column(ForeignKey("documents.id", ondelete="CASCADE"))
+    content_en: Mapped[str]
+    content_pt: Mapped[str]
+    models: Mapped[list[str]] = mapped_column(ARRAY(String(32)))
+    topics: Mapped[list[str]] = mapped_column(ARRAY(String(32)))
+    embedding: Mapped[list[float]] = mapped_column(Vector())

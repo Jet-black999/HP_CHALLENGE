@@ -31,6 +31,24 @@ The optional Ollama service binds only to localhost and uses the ignored `.tools
 
 Podman users can replace `docker compose` with `podman-compose` or `podman compose` with a configured provider. The runtime actually verified for this project is rootless Podman; see [D03 verification](docs/D03_VALIDATION.md) for environment and limitations.
 
+## Optional technical RAG (D04)
+
+The chat can also retrieve cited NVIDIA notes and suggest GPU candidates from the current simulated inventory. The default startup uses the SQL-only MVP. Enable the extension after building the updated API and applying its migrations.
+
+With the two-file Compose setup above and its services running:
+
+```bash
+docker compose -f compose.yaml -f compose.ollama.yaml exec ollama ollama pull bge-m3
+docker compose -f compose.yaml -f compose.ollama.yaml run --rm --no-deps \
+  -e OLLAMA_BASE_URL=http://ollama:11434 \
+  -v "$PWD/knowledge:/knowledge:ro,z" \
+  api python -m app.db.ingest_knowledge --corpus /knowledge
+```
+
+Set `RAG_ENABLED=true` in your local `.env` and recreate the API with `docker compose -f compose.yaml -f compose.ollama.yaml up -d --no-deps --force-recreate api`. Use the updated frontend to open **Technical sources** and **SQL evidence**. Try `Como a quantização afeta a memória na inferência?` and `Quais GPUs disponíveis com pelo menos 48 GB posso considerar para inferência?`.
+
+Ingestion validates the 1024-dimensional embeddings and records the installed model digest. Running it again with the same notes and digest skips embedding and writes. If the notes or embedding model change, rerun ingestion to publish a new snapshot. The API detects a model digest mismatch and keeps inventory queries available. To disable retrieval, set `RAG_ENABLED=false` and recreate the API. See [architecture](docs/ARCHITECTURE.md) for the technical flow and [D04 validation](docs/D04_VALIDATION.md) for the local results.
+
 ## Try the main flow
 
 | Question/action | Expected initial-fixture behavior |
@@ -65,7 +83,7 @@ The model proposes structured intent and a tool call. Backend checks restrict fi
 
 One interaction executes at most one current inventory tool, with up to three model calls including one correction. The local model is `qwen3:4b-instruct-2507-q4_K_M`, configurable through `LLM_MODEL`. Generation is bounded to 256 tokens per call and the chat deadline is 120 seconds. The client/proxy allow 150 seconds. Inference admission is one request at a time.
 
-PostgreSQL is the source of inventory facts. pgvector is enabled for a future technical RAG extension; embeddings, RAG, dashboard and comparative evaluation are **not implemented in the MVP**. [ADR 001](docs/adr/001-architecture.md) and [ADR 002](docs/adr/002-chat-orchestration.md) explain the choices and constrained tool exposure.
+PostgreSQL is the source of inventory facts. The optional D04 extension uses pgvector for technical notes. Dashboard and comparative evaluation remain future deliveries. [ADR 001](docs/adr/001-architecture.md) and [ADR 002](docs/adr/002-chat-orchestration.md) explain the choices and constrained tool exposure.
 
 ## Sessions and reliability
 

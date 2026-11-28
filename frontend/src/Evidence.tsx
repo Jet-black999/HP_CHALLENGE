@@ -1,5 +1,10 @@
-import { Database, ExternalLink } from "lucide-react";
-import type { Evidence as ToolEvidence } from "./types";
+import { BookOpen, Database, ExternalLink } from "lucide-react";
+import { isTechnicalEvidence } from "./types";
+import type {
+  Evidence as ToolEvidence,
+  InventoryEvidence,
+  TechnicalSource,
+} from "./types";
 
 const printable = (value: unknown) =>
   value == null
@@ -12,6 +17,71 @@ export default function Evidence({
   runId,
 }: {
   evidence: ToolEvidence[];
+  runId: string;
+}) {
+  const sql = evidence.filter(
+    (item) => !isTechnicalEvidence(item),
+  ) as InventoryEvidence[];
+  const sources = evidence
+    .filter(isTechnicalEvidence)
+    .flatMap((item) => item.data.chunks);
+  return (
+    <>
+      {sql.length > 0 && <SqlSources evidence={sql} runId={runId} />}
+      {sources.length > 0 && (
+        <details className="evidence">
+          <summary>
+            <BookOpen size={13} /> Technical sources{" "}
+            <span>
+              {sources.length} {sources.length === 1 ? "source" : "sources"}
+            </span>
+          </summary>
+          <div className="evidence-body">
+            <ol className="technical-sources">
+              {sources.map((source, index) => (
+                <Source key={source.chunk_id} source={source} index={index} />
+              ))}
+            </ol>
+            {sql.length === 0 && <TraceLink runId={runId} />}
+          </div>
+        </details>
+      )}
+    </>
+  );
+}
+
+function Source({ source, index }: { source: TechnicalSource; index: number }) {
+  return (
+    <li>
+      <a href={source.url} target="_blank" rel="noreferrer">
+        [{index + 1}] {source.title} <ExternalLink size={12} />
+      </a>
+      <p className="source-revision">
+        {source.revision} · {source.chunk_id}
+      </p>
+      <p>{source.excerpt}</p>
+    </li>
+  );
+}
+
+function TraceLink({ runId }: { runId: string }) {
+  return (
+    <a
+      className="trace-link"
+      href={`/api/v1/telemetry/runs/${encodeURIComponent(runId)}`}
+      target="_blank"
+      rel="noreferrer"
+    >
+      Execution record <ExternalLink size={12} />
+    </a>
+  );
+}
+
+function SqlSources({
+  evidence,
+  runId,
+}: {
+  evidence: InventoryEvidence[];
   runId: string;
 }) {
   return (
@@ -87,14 +157,7 @@ export default function Evidence({
             )}
           </section>
         ))}
-        <a
-          className="trace-link"
-          href={`/api/v1/telemetry/runs/${runId}`}
-          target="_blank"
-          rel="noreferrer"
-        >
-          Execution record <ExternalLink size={12} />
-        </a>
+        <TraceLink runId={runId} />
         <details className="raw">
           <summary>Raw evidence JSON</summary>
           <pre>{JSON.stringify(evidence, null, 2)}</pre>

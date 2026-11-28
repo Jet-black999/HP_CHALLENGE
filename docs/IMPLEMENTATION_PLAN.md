@@ -67,12 +67,14 @@ D03 verified on 25 Nov 2026: terminal-style UI refinement, 93 backend tests, 16 
 
 ## D04 — technical RAG extension
 
-- [ ] Curate 5–10 original notes with official public sources, versions/dates and model tags; review claims.
-- [ ] Implement vector migration, stable chunk provenance, idempotent ingest and BGE-M3 dimension/model checks.
-- [ ] Implement exact cosine retrieval, citations, insufficient-evidence handling and mixed SQL/RAG answers; enable after verification.
-- [ ] Define technical cases against the corpus. Tune on development cases; freeze corpus/chunk IDs and retrieval configuration before final holdout runs.
+- [x] Curate 5–10 original notes with official public sources, versions/dates and model tags; review claims.
+- [x] Implement vector migration, stable chunk provenance, idempotent ingest and BGE-M3 dimension/model checks.
+- [x] Implement exact cosine retrieval, citations, insufficient-evidence handling and mixed SQL/RAG answers; enable after verification.
+- [x] Define technical cases against the corpus. Tune on development cases; freeze corpus/chunk IDs and retrieval configuration before final holdout runs.
 
 Acceptance: known queries retrieve labeled evidence, technical claims cite sources, mixed answers also query fresh SQL, and SQL-only chat works with RAG disabled or embeddings unavailable. Test ingest/retrieval/provenance and record actual local-model results.
+
+D04 verified locally on 28 Nov 2026. Seven notes and eight chunks indexed, 101 backend tests, 16 frontend tests, 10 real development cases and the live browser scenario passed. The 11 inventory cases passed under all three retrieval configurations. See [D04 verification](D04_VALIDATION.md) and [frozen corpus](validation/d04-corpus.json).
 
 ## D05 — dashboard and comparative evaluation
 

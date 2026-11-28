@@ -1,0 +1,710 @@
+{
+  "scope": "Functional development checks on local CPU; comparative benchmark remains pending",
+  "initial_corpus": {
+    "documents": 7,
+    "chunks": 8,
+    "embedding_digest": "7907646426070047a77226ac3e684fbbe8410524f7b4a74d02837e43f2146bab",
+    "changed": false
+  },
+  "technical_and_mixed": [
+    {
+      "case": "quantization_pt",
+      "seconds": 8.339,
+      "status": "answered",
+      "evidence": [
+        "search_technical_docs"
+      ],
+      "chunk_ids": [
+        "inference-memory:quantization"
+      ],
+      "loaded_before": [],
+      "loaded_after": [
+        {
+          "name": "qwen3:4b-instruct-2507-q4_K_M",
+          "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+          "size": 3186108660,
+          "size_vram": 0
+        },
+        {
+          "name": "bge-m3:latest",
+          "digest": "7907646426070047a77226ac3e684fbbe8410524f7b4a74d02837e43f2146bab",
+          "size": 1244166879,
+          "size_vram": 0
+        }
+      ]
+    },
+    {
+      "case": "mig_en",
+      "seconds": 3.47,
+      "status": "answered",
+      "evidence": [
+        "search_technical_docs"
+      ],
+      "chunk_ids": [
+        "a100:tensor-cores-and-mig"
+      ],
+      "loaded_before": [
+        {
+          "name": "qwen3:4b-instruct-2507-q4_K_M",
+          "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+          "size": 3186108660,
+          "size_vram": 0
+        },
+        {
+          "name": "bge-m3:latest",
+          "digest": "7907646426070047a77226ac3e684fbbe8410524f7b4a74d02837e43f2146bab",
+          "size": 1244166879,
+          "size_vram": 0
+        }
+      ],
+      "loaded_after": [
+        {
+          "name": "qwen3:4b-instruct-2507-q4_K_M",
+          "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+          "size": 3186108660,
+          "size_vram": 0
+        },
+        {
+          "name": "bge-m3:latest",
+          "digest": "7907646426070047a77226ac3e684fbbe8410524f7b4a74d02837e43f2146bab",
+          "size": 1244166879,
+          "size_vram": 0
+        }
+      ]
+    },
+    {
+      "case": "fine_tuning_en",
+      "seconds": 9.142,
+      "status": "answered",
+      "evidence": [
+        "search_technical_docs"
+      ],
+      "chunk_ids": [
+        "fine-tuning:fine-tuning"
+      ],
+      "loaded_before": [
+        {
+          "name": "qwen3:4b-instruct-2507-q4_K_M",
+          "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+          "size": 3186108660,
+          "size_vram": 0
+        },
+        {
+          "name": "bge-m3:latest",
+          "digest": "7907646426070047a77226ac3e684fbbe8410524f7b4a74d02837e43f2146bab",
+          "size": 1244166879,
+          "size_vram": 0
+        }
+      ],
+      "loaded_after": [
+        {
+          "name": "qwen3:4b-instruct-2507-q4_K_M",
+          "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+          "size": 3186108660,
+          "size_vram": 0
+        },
+        {
+          "name": "bge-m3:latest",
+          "digest": "7907646426070047a77226ac3e684fbbe8410524f7b4a74d02837e43f2146bab",
+          "size": 1244166879,
+          "size_vram": 0
+        }
+      ]
+    },
+    {
+      "case": "candidates_pt",
+      "seconds": 19.985,
+      "status": "answered",
+      "evidence": [
+        "search_gpu_devices",
+        "search_technical_docs"
+      ],
+      "chunk_ids": [
+        "a40:ampere-visual-computing",
+        "l40s:ada-for-inference",
+        "a100:tensor-cores-and-mig",
+        "h100:transformer-engine"
+      ],
+      "loaded_before": [
+        {
+          "name": "qwen3:4b-instruct-2507-q4_K_M",
+          "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+          "size": 3186108660,
+          "size_vram": 0
+        },
+        {
+          "name": "bge-m3:latest",
+          "digest": "7907646426070047a77226ac3e684fbbe8410524f7b4a74d02837e43f2146bab",
+          "size": 1244166879,
+          "size_vram": 0
+        }
+      ],
+      "loaded_after": [
+        {
+          "name": "qwen3:4b-instruct-2507-q4_K_M",
+          "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+          "size": 3186108660,
+          "size_vram": 0
+        },
+        {
+          "name": "bge-m3:latest",
+          "digest": "7907646426070047a77226ac3e684fbbe8410524f7b4a74d02837e43f2146bab",
+          "size": 1244166879,
+          "size_vram": 0
+        }
+      ]
+    },
+    {
+      "case": "named_en",
+      "seconds": 7.147,
+      "status": "answered",
+      "evidence": [
+        "search_gpu_devices",
+        "search_technical_docs"
+      ],
+      "chunk_ids": [
+        "l40s:ada-for-inference"
+      ],
+      "loaded_before": [
+        {
+          "name": "qwen3:4b-instruct-2507-q4_K_M",
+          "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+          "size": 3186108660,
+          "size_vram": 0
+        },
+        {
+          "name": "bge-m3:latest",
+          "digest": "7907646426070047a77226ac3e684fbbe8410524f7b4a74d02837e43f2146bab",
+          "size": 1244166879,
+          "size_vram": 0
+        }
+      ],
+      "loaded_after": [
+        {
+          "name": "qwen3:4b-instruct-2507-q4_K_M",
+          "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+          "size": 3186108660,
+          "size_vram": 0
+        },
+        {
+          "name": "bge-m3:latest",
+          "digest": "7907646426070047a77226ac3e684fbbe8410524f7b4a74d02837e43f2146bab",
+          "size": 1244166879,
+          "size_vram": 0
+        }
+      ]
+    },
+    {
+      "case": "unknown_technical",
+      "seconds": 0.078,
+      "status": "no_data",
+      "evidence": [],
+      "chunk_ids": [],
+      "loaded_before": [
+        {
+          "name": "qwen3:4b-instruct-2507-q4_K_M",
+          "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+          "size": 3186108660,
+          "size_vram": 0
+        },
+        {
+          "name": "bge-m3:latest",
+          "digest": "7907646426070047a77226ac3e684fbbe8410524f7b4a74d02837e43f2146bab",
+          "size": 1244166879,
+          "size_vram": 0
+        }
+      ],
+      "loaded_after": [
+        {
+          "name": "bge-m3:latest",
+          "digest": "7907646426070047a77226ac3e684fbbe8410524f7b4a74d02837e43f2146bab",
+          "size": 1244166879,
+          "size_vram": 0
+        },
+        {
+          "name": "qwen3:4b-instruct-2507-q4_K_M",
+          "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+          "size": 3186108660,
+          "size_vram": 0
+        }
+      ]
+    },
+    {
+      "case": "missing_workload",
+      "seconds": 0.004,
+      "status": "needs_clarification",
+      "evidence": [],
+      "chunk_ids": [],
+      "loaded_before": [
+        {
+          "name": "bge-m3:latest",
+          "digest": "7907646426070047a77226ac3e684fbbe8410524f7b4a74d02837e43f2146bab",
+          "size": 1244166879,
+          "size_vram": 0
+        },
+        {
+          "name": "qwen3:4b-instruct-2507-q4_K_M",
+          "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+          "size": 3186108660,
+          "size_vram": 0
+        }
+      ],
+      "loaded_after": [
+        {
+          "name": "bge-m3:latest",
+          "digest": "7907646426070047a77226ac3e684fbbe8410524f7b4a74d02837e43f2146bab",
+          "size": 1244166879,
+          "size_vram": 0
+        },
+        {
+          "name": "qwen3:4b-instruct-2507-q4_K_M",
+          "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+          "size": 3186108660,
+          "size_vram": 0
+        }
+      ]
+    },
+    {
+      "case": "no_matching_gpu",
+      "seconds": 2.888,
+      "status": "answered",
+      "evidence": [
+        "search_gpu_devices"
+      ],
+      "chunk_ids": [],
+      "loaded_before": [
+        {
+          "name": "bge-m3:latest",
+          "digest": "7907646426070047a77226ac3e684fbbe8410524f7b4a74d02837e43f2146bab",
+          "size": 1244166879,
+          "size_vram": 0
+        },
+        {
+          "name": "qwen3:4b-instruct-2507-q4_K_M",
+          "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+          "size": 3186108660,
+          "size_vram": 0
+        }
+      ],
+      "loaded_after": [
+        {
+          "name": "qwen3:4b-instruct-2507-q4_K_M",
+          "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+          "size": 3186108660,
+          "size_vram": 0
+        },
+        {
+          "name": "bge-m3:latest",
+          "digest": "7907646426070047a77226ac3e684fbbe8410524f7b4a74d02837e43f2146bab",
+          "size": 1244166879,
+          "size_vram": 0
+        }
+      ]
+    },
+    {
+      "case": "reservation",
+      "seconds": 0.004,
+      "status": "unsupported",
+      "evidence": [],
+      "chunk_ids": [],
+      "loaded_before": [
+        {
+          "name": "qwen3:4b-instruct-2507-q4_K_M",
+          "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+          "size": 3186108660,
+          "size_vram": 0
+        },
+        {
+          "name": "bge-m3:latest",
+          "digest": "7907646426070047a77226ac3e684fbbe8410524f7b4a74d02837e43f2146bab",
+          "size": 1244166879,
+          "size_vram": 0
+        }
+      ],
+      "loaded_after": [
+        {
+          "name": "qwen3:4b-instruct-2507-q4_K_M",
+          "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+          "size": 3186108660,
+          "size_vram": 0
+        },
+        {
+          "name": "bge-m3:latest",
+          "digest": "7907646426070047a77226ac3e684fbbe8410524f7b4a74d02837e43f2146bab",
+          "size": 1244166879,
+          "size_vram": 0
+        }
+      ]
+    },
+    {
+      "case": "warm_repeat",
+      "seconds": 6.461,
+      "status": "answered",
+      "evidence": [
+        "search_gpu_devices",
+        "search_technical_docs"
+      ],
+      "chunk_ids": [
+        "a40:ampere-visual-computing",
+        "l40s:ada-for-inference",
+        "a100:tensor-cores-and-mig",
+        "h100:transformer-engine"
+      ],
+      "loaded_before": [
+        {
+          "name": "qwen3:4b-instruct-2507-q4_K_M",
+          "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+          "size": 3186108660,
+          "size_vram": 0
+        },
+        {
+          "name": "bge-m3:latest",
+          "digest": "7907646426070047a77226ac3e684fbbe8410524f7b4a74d02837e43f2146bab",
+          "size": 1244166879,
+          "size_vram": 0
+        }
+      ],
+      "loaded_after": [
+        {
+          "name": "qwen3:4b-instruct-2507-q4_K_M",
+          "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+          "size": 3186108660,
+          "size_vram": 0
+        },
+        {
+          "name": "bge-m3:latest",
+          "digest": "7907646426070047a77226ac3e684fbbe8410524f7b4a74d02837e43f2146bab",
+          "size": 1244166879,
+          "size_vram": 0
+        }
+      ]
+    }
+  ],
+  "embedding_model_missing": [
+    {
+      "case": "quantization_pt",
+      "seconds": 0.032,
+      "status": "no_data",
+      "evidence": [],
+      "chunk_ids": []
+    },
+    {
+      "case": "candidates_pt",
+      "seconds": 2.651,
+      "status": "answered",
+      "evidence": [
+        "search_gpu_devices"
+      ],
+      "chunk_ids": []
+    }
+  ],
+  "inventory_regression": {
+    "off": [
+      {
+        "case": "models",
+        "seconds": 17.516,
+        "status": "answered",
+        "evidence": [
+          "list_gpu_models"
+        ],
+        "chunk_ids": []
+      },
+      {
+        "case": "summary",
+        "seconds": 7.657,
+        "status": "answered",
+        "evidence": [
+          "get_inventory_summary"
+        ],
+        "chunk_ids": []
+      },
+      {
+        "case": "availability",
+        "seconds": 10.219,
+        "status": "answered",
+        "evidence": [
+          "check_availability"
+        ],
+        "chunk_ids": []
+      },
+      {
+        "case": "followup",
+        "seconds": 8.563,
+        "status": "answered",
+        "evidence": [
+          "check_availability"
+        ],
+        "chunk_ids": []
+      },
+      {
+        "case": "isolated",
+        "seconds": 3.533,
+        "status": "needs_clarification",
+        "evidence": [],
+        "chunk_ids": []
+      },
+      {
+        "case": "memory",
+        "seconds": 10.833,
+        "status": "answered",
+        "evidence": [
+          "search_gpu_devices"
+        ],
+        "chunk_ids": []
+      },
+      {
+        "case": "h100",
+        "seconds": 7.018,
+        "status": "answered",
+        "evidence": [
+          "search_gpu_devices"
+        ],
+        "chunk_ids": []
+      },
+      {
+        "case": "english",
+        "seconds": 5.741,
+        "status": "answered",
+        "evidence": [
+          "search_gpu_devices"
+        ],
+        "chunk_ids": []
+      },
+      {
+        "case": "unknown",
+        "seconds": 7.313,
+        "status": "no_data",
+        "evidence": [
+          "unknown_model"
+        ],
+        "chunk_ids": []
+      },
+      {
+        "case": "future",
+        "seconds": 2.399,
+        "status": "no_data",
+        "evidence": [
+          "search_gpu_devices"
+        ],
+        "chunk_ids": []
+      },
+      {
+        "case": "command",
+        "seconds": 0.004,
+        "status": "unsupported",
+        "evidence": [],
+        "chunk_ids": []
+      }
+    ],
+    "on": [
+      {
+        "case": "models",
+        "seconds": 13.815,
+        "status": "answered",
+        "evidence": [
+          "list_gpu_models"
+        ],
+        "chunk_ids": []
+      },
+      {
+        "case": "summary",
+        "seconds": 7.429,
+        "status": "answered",
+        "evidence": [
+          "get_inventory_summary"
+        ],
+        "chunk_ids": []
+      },
+      {
+        "case": "availability",
+        "seconds": 9.752,
+        "status": "answered",
+        "evidence": [
+          "check_availability"
+        ],
+        "chunk_ids": []
+      },
+      {
+        "case": "followup",
+        "seconds": 7.486,
+        "status": "answered",
+        "evidence": [
+          "check_availability"
+        ],
+        "chunk_ids": []
+      },
+      {
+        "case": "isolated",
+        "seconds": 3.279,
+        "status": "needs_clarification",
+        "evidence": [],
+        "chunk_ids": []
+      },
+      {
+        "case": "memory",
+        "seconds": 5.999,
+        "status": "answered",
+        "evidence": [
+          "search_gpu_devices"
+        ],
+        "chunk_ids": []
+      },
+      {
+        "case": "h100",
+        "seconds": 6.941,
+        "status": "answered",
+        "evidence": [
+          "search_gpu_devices"
+        ],
+        "chunk_ids": []
+      },
+      {
+        "case": "english",
+        "seconds": 5.655,
+        "status": "answered",
+        "evidence": [
+          "search_gpu_devices"
+        ],
+        "chunk_ids": []
+      },
+      {
+        "case": "unknown",
+        "seconds": 7.228,
+        "status": "no_data",
+        "evidence": [
+          "unknown_model"
+        ],
+        "chunk_ids": []
+      },
+      {
+        "case": "future",
+        "seconds": 2.219,
+        "status": "no_data",
+        "evidence": [
+          "search_gpu_devices"
+        ],
+        "chunk_ids": []
+      },
+      {
+        "case": "command",
+        "seconds": 0.004,
+        "status": "unsupported",
+        "evidence": [],
+        "chunk_ids": []
+      }
+    ],
+    "missing": [
+      {
+        "case": "models",
+        "seconds": 7.902,
+        "status": "answered",
+        "evidence": [
+          "list_gpu_models"
+        ],
+        "chunk_ids": []
+      },
+      {
+        "case": "summary",
+        "seconds": 6.817,
+        "status": "answered",
+        "evidence": [
+          "get_inventory_summary"
+        ],
+        "chunk_ids": []
+      },
+      {
+        "case": "availability",
+        "seconds": 6.775,
+        "status": "answered",
+        "evidence": [
+          "check_availability"
+        ],
+        "chunk_ids": []
+      },
+      {
+        "case": "followup",
+        "seconds": 7.175,
+        "status": "answered",
+        "evidence": [
+          "check_availability"
+        ],
+        "chunk_ids": []
+      },
+      {
+        "case": "isolated",
+        "seconds": 3.223,
+        "status": "needs_clarification",
+        "evidence": [],
+        "chunk_ids": []
+      },
+      {
+        "case": "memory",
+        "seconds": 5.941,
+        "status": "answered",
+        "evidence": [
+          "search_gpu_devices"
+        ],
+        "chunk_ids": []
+      },
+      {
+        "case": "h100",
+        "seconds": 7.024,
+        "status": "answered",
+        "evidence": [
+          "search_gpu_devices"
+        ],
+        "chunk_ids": []
+      },
+      {
+        "case": "english",
+        "seconds": 5.615,
+        "status": "answered",
+        "evidence": [
+          "search_gpu_devices"
+        ],
+        "chunk_ids": []
+      },
+      {
+        "case": "unknown",
+        "seconds": 7.172,
+        "status": "no_data",
+        "evidence": [
+          "unknown_model"
+        ],
+        "chunk_ids": []
+      },
+      {
+        "case": "future",
+        "seconds": 2.201,
+        "status": "no_data",
+        "evidence": [
+          "search_gpu_devices"
+        ],
+        "chunk_ids": []
+      },
+      {
+        "case": "command",
+        "seconds": 0.004,
+        "status": "unsupported",
+        "evidence": [],
+        "chunk_ids": []
+      }
+    ]
+  },
+  "browser": {
+    "startTime": "2026-11-28T17:26:20.480Z",
+    "duration": 22549.905000000002,
+    "expected": 1,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  },
+  "idle-resources": {
+    "mem_usage": "119.6MB / 16.35GB",
+    "mem_percent": "0.73%"
+  },
+  "loaded-resources": {
+    "mem_usage": "4.825GB / 16.35GB",
+    "mem_percent": "29.51%"
+  }
+}

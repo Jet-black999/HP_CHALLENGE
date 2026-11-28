@@ -488,3 +488,12 @@ O refinamento autorizado mantém os quatro atalhos e o fluxo do chat. `App.tsx` 
 | `docs/validation/d03-browser.json`, `d03-setup.json` | Resumo dos testes de navegador e da instalação isolada. |
 
 Os relatórios completos, screenshots e scripts auxiliares da verificação ficam em `.tools/` e `frontend/test-results/`, ignorados no Git. A cópia de instalação em `/tmp` não é uma nova raiz do projeto nem entra no versionamento. Não copiar `.env`, `.venv`, pesos ou `node_modules` para o repositório público. O README explica a configuração para um checkout novo; a validação distingue o que foi executado de instruções ainda não exercitadas em outras plataformas.
+
+
+## 16. Extensão D04 de conhecimento técnico
+
+- `knowledge/` guarda as notas com fontes e os trechos originais em inglês e português.
+- `backend/app/db/ingest_knowledge.py` valida os arquivos, gera embeddings e publica o corpus. A migração `0003_technical_corpus` cria as tabelas técnicas.
+- `backend/app/services/knowledge.py` integra o BGE-M3 e consulta o pgvector. `technical_intent.py` e `technical_chat.py` tratam o roteamento e a resposta com fontes.
+- `frontend/src/Evidence.tsx` mostra fontes técnicas e evidência SQL separadamente. `backend/scripts/smoke_rag.py` executa cenários de desenvolvimento com os serviços reais.
+- [D04_PLAN.md](D04_PLAN.md) descreve comportamento e critérios. O README documenta como indexar e ativar a extensão.

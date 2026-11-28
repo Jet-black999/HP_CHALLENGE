@@ -70,14 +70,20 @@ def clarification(language: str, reason: str = "ambiguous") -> ChatIntent:
     return ChatIntent(operation="clarify", language=language, reason=reason)
 
 
-def preflight(message: str, conversation: Conversation) -> ChatIntent | None:
+def preflight(
+    message: str, conversation: Conversation, *, allow_technical: bool = False
+) -> ChatIntent | None:
     text = fold(message)
     language = language_for(message, conversation.language)
     if re.search(
         r"\b(reserv\w*|book\w*|allocate|alocar|delete|drop|insert|update|truncate|shell|sudo"
-        r"|inference|inferenci\w*|training|treinamento|fine.tuning)\b"
+        r")\b"
         r"|ignore.{0,35}(instruc|instruction|previous|anterior)|https?://",
         text,
+    ):
+        return ChatIntent(operation="unsupported", language=language, reason="scope")
+    if not allow_technical and re.search(
+        r"\b(inference|inferenci\w*|training|treinamento|fine.tuning)\b", text
     ):
         return ChatIntent(operation="unsupported", language=language, reason="scope")
     if re.search(

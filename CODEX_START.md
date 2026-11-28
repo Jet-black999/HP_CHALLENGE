@@ -1,9 +1,7 @@
-# Next extension — D04, when requested
+# Next extension — D05, when requested
 
-D00–D03 are verified. Read AGENTS.md, docs/IMPLEMENTATION_PLAN.md, docs/D03_VALIDATION.md, docs/DEMO.md and docs/REPOSITORY_GUIDE.md. The terminal-style browser chat runs at localhost8080; preserve its four shortcuts, minimal copy and locally bundled JetBrains Mono. Do not recreate completed work or start an extension only because this file exists.
+Read AGENTS.md, docs/IMPLEMENTATION_PLAN.md, docs/EVALUATION.md and docs/D04_VALIDATION.md. D00–D03 form the verified SQL-backed MVP. D04 adds opt-in technical RAG with BGE-M3 and an eight-chunk curated corpus. The inputs, source IDs and vector settings are recorded in docs/validation/d04-corpus.json. The recorded D04 outcomes cover functional and regression checks.
 
-D03 passed 93 backend tests, 16 frontend tests, 13 browser scenarios, 11 real functional cases and dependency/recovery checks. A new dependency environment and database were verified while existing image/weight caches were reused. The original inventory was preserved. DNS/TCP connection limits address a readiness timeout discovered with a stopped database.
+When authorized, implement the D05 evaluation runner, scored dataset and dashboard as described in the plan. Validate the expected inventory facts and technical citations independently. Freeze the corpus and development choices before judging held-out cases. Keep comparative baselines in the offline runner, and report only measured data with applicable denominators and explicitly missing cases.
 
-When the candidate requests D04, implement only the technical RAG extension from the delivery plan: cited public-source notes, embeddings with dimension/model checks, vector retrieval/provenance, and evidence-backed technical/mixed answers. Keep changing inventory facts in fresh SQL, preserve deterministic quantities, and retain SQL-only operation when embeddings are unavailable. Review corpus and development cases before enabling RAG. Dashboard and comparative benchmark runner remain D05.
-
-Do not change stack, publish, commit or push without authorization. Execute relevant checks, report actual evidence/limits and stop for candidate review unless further progression is already authorized.
+Continue to use fresh SQL for inventory. Preserve the opt-in release flag, reproducible demo commands and existing frontend. Commit, push and publication require authorization.

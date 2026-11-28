@@ -1,0 +1,78 @@
+{
+  "revision": "5ab3dc7862c1c5f8e3f5ed58899f0cb16bf8890901df61dd47f3b8640b6a44eb",
+  "embedding_model": "bge-m3:latest",
+  "embedding_dimension": 1024,
+  "embedding_digest": "7907646426070047a77226ac3e684fbbe8410524f7b4a74d02837e43f2146bab",
+  "runtime": {
+    "ollama": "0.40.18",
+    "retrieval_metric": "cosine",
+    "top_k": 5,
+    "mixed_policy": "top 1 per applicable SQL candidate model"
+  },
+  "notes": [
+    {
+      "id": "a100",
+      "sha256": "75738122bbf12e8e7579d709bb7bc27af107051e3d942f275214b77820361f90",
+      "source_url": "https://www.nvidia.com/en-eu/data-center/a100/",
+      "source_version": "Product page accessed 2026-11-28",
+      "chunks": [
+        "a100:tensor-cores-and-mig"
+      ]
+    },
+    {
+      "id": "a40",
+      "sha256": "bce3fe12723b3d8dedd8e528cd09c7187d7e9dce0f172a787ffad102b6e080bc",
+      "source_url": "https://www.nvidia.com/en-us/data-center/a40/",
+      "source_version": "Product page accessed 2026-11-28",
+      "chunks": [
+        "a40:ampere-visual-computing"
+      ]
+    },
+    {
+      "id": "fine-tuning",
+      "sha256": "e8f9766cfbcef3b9b2cbb5ab14ff51b293ff17a380db2043753ad9e65fe0dafe",
+      "source_url": "https://docs.nvidia.com/nemo-framework/user-guide/24.12/sft_peft/index.html",
+      "source_version": "NeMo Framework 24.12",
+      "chunks": [
+        "fine-tuning:fine-tuning"
+      ]
+    },
+    {
+      "id": "h100",
+      "sha256": "b9269034f1219585b3c0ef89710fbdbf827a9791f608c22ebf8cee59f6dfe5c8",
+      "source_url": "https://www.nvidia.com/en-us/data-center/h100/",
+      "source_version": "Product page accessed 2026-11-28",
+      "chunks": [
+        "h100:transformer-engine"
+      ]
+    },
+    {
+      "id": "inference-memory",
+      "sha256": "70cbffbc3a3303af20bc329ad6e14272d3863e56e556b8dfcdc537ce4638863b",
+      "source_url": "https://nvidia.github.io/TensorRT-LLM/1.3.0rc14/features/quantization.html",
+      "source_version": "TensorRT-LLM 1.3.0rc14",
+      "chunks": [
+        "inference-memory:quantization",
+        "inference-memory:memory"
+      ]
+    },
+    {
+      "id": "l40s",
+      "sha256": "fbe9bc83a6d60cd4281ce9807ab8f67df4e6eacdc68f7ae01115cb830cb51e4b",
+      "source_url": "https://www.nvidia.com/en-us/data-center/l40s/",
+      "source_version": "Product page accessed 2026-11-28",
+      "chunks": [
+        "l40s:ada-for-inference"
+      ]
+    },
+    {
+      "id": "rtx-4090",
+      "sha256": "ffd6127eb543532b4f3f66ee4b825c6580d1fdbfa5a01ee86d867ad7618409d5",
+      "source_url": "https://www.nvidia.com/en-us/geforce/graphics-cards/40-series/rtx-4090/",
+      "source_version": "Product page accessed 2026-11-28",
+      "chunks": [
+        "rtx-4090:ada-desktop"
+      ]
+    }
+  ]
+}

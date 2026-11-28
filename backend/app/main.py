@@ -19,13 +19,19 @@ from app.core.config import Settings
 from app.core.errors import ChatError, UnknownModelError
 from app.db.session import build_engine
 from app.services.chat import ChatService
+from app.services.knowledge import KnowledgeService, OllamaEmbedder
 from app.services.telemetry import SQLTelemetry
 
 logger = logging.getLogger(__name__)
 
 
 def create_app(
-    settings: Settings | None = None, *, model_adapter=None, tool_executor=None, telemetry_sink=None
+    settings: Settings | None = None,
+    *,
+    model_adapter=None,
+    tool_executor=None,
+    telemetry_sink=None,
+    knowledge_service=None,
 ) -> FastAPI:
     settings = settings or Settings()
 
@@ -43,11 +49,22 @@ def create_app(
         app.state.telemetry_sink = (
             telemetry_sink if telemetry_sink is not None else SQLTelemetry(telemetry_engine)
         )
-        app.state.chat_service = ChatService(settings, adapter, executor, app.state.telemetry_sink)
+        embedder = None
+        knowledge = knowledge_service
+        if settings.rag_enabled and knowledge is None:
+            embedder = OllamaEmbedder(
+                settings.ollama_base_url, settings.embedding_model, timeout=25
+            )
+            knowledge = KnowledgeService(app.state.engine, embedder, settings.rag_top_k)
+        app.state.chat_service = ChatService(
+            settings, adapter, executor, app.state.telemetry_sink, knowledge
+        )
         try:
             yield
         finally:
             await adapter.close()
+            if embedder is not None:
+                await embedder.close()
             app.state.engine.dispose()
             telemetry_engine.dispose()
 

@@ -1,9 +1,17 @@
 from app.schemas.chat import ChatIntent
 
 
-def render(intent: ChatIntent, evidence) -> tuple[str, str]:
+def render(intent: ChatIntent, evidence, *, technical_enabled: bool = False) -> tuple[str, str]:
     en = intent.language == "en"
     if intent.operation == "unsupported":
+        if technical_enabled:
+            return (
+                "I can query the simulated GPU inventory and cite technical sources. "
+                "Reservations and commands are unsupported."
+                if en
+                else "Posso consultar o inventário simulado e citar fontes técnicas. "
+                "Reservas e comandos não são suportados."
+            ), "unsupported"
         answer = (
             "I can query the simulated GPU inventory. "
             "Reservations, commands and technical advice are not supported yet."

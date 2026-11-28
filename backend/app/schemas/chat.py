@@ -13,6 +13,7 @@ from app.schemas.inventory import (
     PositiveInt,
     SummaryResponse,
 )
+from app.schemas.knowledge import TechnicalEvidence
 
 
 class StrictModel(BaseModel):
@@ -98,7 +99,12 @@ class UnknownEvidence(EvidenceBase):
 
 
 ToolEvidence = Annotated[
-    ModelsEvidence | SummaryEvidence | DevicesEvidence | AvailabilityEvidence | UnknownEvidence,
+    ModelsEvidence
+    | SummaryEvidence
+    | DevicesEvidence
+    | AvailabilityEvidence
+    | UnknownEvidence
+    | TechnicalEvidence,
     Field(discriminator="tool_name"),
 ]
 

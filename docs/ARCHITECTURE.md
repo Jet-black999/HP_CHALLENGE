@@ -22,7 +22,7 @@ flowchart TD
 ```
 
 ## Implementation status
-D00 inventory, D01 conversational backend, D02 chat/telemetry and D03 MVP revision are implemented at the workspace root. Commands, results and limitations are recorded in [D00_VALIDATION.md](D00_VALIDATION.md), [D01_VALIDATION.md](D01_VALIDATION.md), [D02_VALIDATION.md](D02_VALIDATION.md) and [D03_VALIDATION.md](D03_VALIDATION.md). RAG, comparative evaluation and dashboard remain extensions.
+D00 inventory, D01 conversational backend, D02 chat/telemetry and D03 MVP revision are implemented at the workspace root. Commands, results and limitations are recorded in [D00_VALIDATION.md](D00_VALIDATION.md), [D01_VALIDATION.md](D01_VALIDATION.md), [D02_VALIDATION.md](D02_VALIDATION.md) and [D03_VALIDATION.md](D03_VALIDATION.md). The optional D04 extension adds technical retrieval. Comparative evaluation and dashboard remain future deliveries.
 
 ## Repository layout (target, create progressively)
 ```
@@ -39,11 +39,11 @@ docs/; AGENTS.md; README.md; compose.yaml; .env.example; .gitignore
 Use a small number of modules initially. Keep API -> services -> repositories direction. Agent tools call services, never raw DB or shell. Evaluation can invoke the same agent service with a pinned fixture; don't maintain a second production logic path. Avoid global conversation state; session-specific history is bounded, no reasoning traces or chain-of-thought logged. Session history may be held in memory initially; document reset on restart.
 
 ## Data model
-D02 includes inventory, Alembic tracking, `chat_runs`, `tool_calls` and `llm_calls`. Conversation context remains in bounded process memory. Documents/chunks/evaluation tables below are future extensions.
+The application stores inventory, chat telemetry and the D04 technical corpus. Conversation context remains in bounded process memory. Evaluation tables below are planned.
 - `gpu_models(id PK, manufacturer, model UNIQUE, memory_gb CHECK >0)`.
 - `gpu_devices(id PK, model_id FK, identifier UNIQUE, status CHECK, available_from TIMESTAMPTZ NULL, updated_at TIMESTAMPTZ)`.
-- `documents(id PK, title, source_url, revision, checksum, created_at)`.
-- `document_chunks(id PK, document_id FK, chunk_index, content, embedding vector(1024), embedding_model, metadata JSONB, UNIQUE(document_id, chunk_index))`. Document ingest is idempotent by source/revision/checksum; reindex on embedding-model change. Never mix embedding spaces. Start with exact cosine distance, no ANN.
+- `documents(id PK, title, source_url, source_version, checksum, embedding_digest)`.
+- `document_chunks(id PK, document_id FK, content_en, content_pt, models[], topics[], embedding vector(1024))`. Stable chunk IDs come from note and section IDs. Ingestion compares hashes and the embedding digest. The database performs exact cosine search.
 - `chat_runs(run_id UUID PK, session_id NULL, origin, model, started_at TIMESTAMPTZ, duration_ms, status, outcome NULL, error_code NULL, input_tokens NULL, output_tokens NULL)`.
 - `tool_calls` and `llm_calls`: `id PK, run_id FK, sequence, name, duration_ms, status, arguments JSONB NULL, evidence_ids JSONB`, plus nullable `prompt_eval_count`, `eval_count`, `load_duration_ms`, `prompt_eval_duration_ms`, `eval_duration_ms`. Tool rows use validated arguments/device IDs; model rows use interpretation/selection/correction stages and counters. No raw prompts or conversation text.
 - `evaluation_runs(id UUID PK, mode, fixture_version, dataset_version, model_config JSONB, hardware JSONB, started_at)` and `evaluation_results(id PK, evaluation_run_id FK, case_id, repetition, scores JSONB, trace_id NULL, duration_ms, UNIQUE(evaluation_run_id, case_id, repetition))`. Add tables only when needed; migration and integration tests for each.
@@ -76,7 +76,7 @@ D00 response contracts: all inventory responses include `simulated: true` and ti
 Tool selection through LlamaIndex FunctionAgent or a minimal bounded LlamaIndex workflow if needed for evidence guard. Agent loop maximum initial 6 tool calls and 120s per chat (configurable; verify local latency). Tool execution via allowlist with Pydantic validation; no generated SQL. For factual inventory questions require fresh SQL tool evidence, validated filters and deterministic backend formatting of counts/availability. Use final structured facts/evidence or deterministic template; if selected tool doesn't satisfy intent, retry once within limits or ask clarification. For technical responses provide citations and avoid claims beyond evidence. Combined answers must include both source types. Make testable with dependency injection.
 
 ## RAG ingest and retrieval
-Curate 5–10 short Markdown documents from public NVIDIA/CUDA documentation; original summaries, source URL, version/date, model tags; verify claims before indexing. Prefer simple section-aware chunks initially ~300 tokens, overlap ~50, keep provenance. Use same BGE-M3 model for documents and queries via Ollama, verify length, exact pgvector cosine top-5 with deterministic tie-break, optional metadata filter when explicit. Score is similarity, not calibrated confidence; calibrate any threshold on development cases. Evaluate before adjusting k/chunking. Separate SQL and RAG; do not embed changing GPU counts/status. If embeddings fail, SQL-only MVP remains operational.
+D04 embeds compact bilingual Markdown sections covering the five simulated GPU models, inference memory and fine-tuning. It records their source and revision, verifies embedding dimensions and ranks with exact cosine distance. A topic and the applicable GPU models limit the retrieved scope. The score ranks passages. The model and backend check whether the retrieved passage supports the question. See the implemented D04 flow below.
 
 ## Deployment and configuration
 Compose PostgreSQL pgvector image pinned to tested compatible tag, backend and static React frontend (localhost8080; Nginx proxy to API8000). Ollama on host by default for GPU portability; configurable `OLLAMA_BASE_URL` reachable from backend container (document Linux host-gateway and host binding/firewall; do not expose to public network). Alternative run backend on host and use localhost. The optional `compose.ollama.yaml` deployment has been built for local verification; it uses internal service DNS and a local model cache. `DATABASE_URL`, `OLLAMA_BASE_URL`, `LLM_MODEL=qwen3:4b-instruct-2507-q4_K_M`, `EMBEDDING_MODEL=bge-m3`, `RAG_ENABLED=false` initially, `RAG_TOP_K=5`, `MAX_TOOL_CALLS=6`, `CHAT_TIMEOUT_SECONDS=120`, explicit CORS. Keep secrets out of git. Start with concurrency 1 for inference/evaluation to prevent VRAM pressure; document cold/warm behavior.
@@ -125,3 +125,16 @@ SQLAlchemy pool checkout and libpq connection establishment are limited to three
 Ollama Compose now permits a configurable host port/cache path for isolated reproduction, keeping internal service DNS unchanged. D03 validates a new code/dependency environment and database volume while explicitly reusing existing image/weight caches. It does not claim a fresh operating system or a completed comparative benchmark.
 
 References for the connection controls: [PostgreSQL16 libpq parameters](https://www.postgresql.org/docs/16/libpq-connect.html#LIBPQ-PARAMKEYWORDS), [Compose DNS options](https://docs.docker.com/reference/compose-file/container-spec/#dns_opt).
+
+
+## D04 technical retrieval
+
+The optional extension uses a bilingual curated corpus in `knowledge/`. Each Markdown section has a stable ID and explicit source metadata. Sections are concise and are embedded together with their document title in both languages. PostgreSQL stores the content, document checksum, source URL/revision, embedding digest and 1024-dimensional vector.
+
+An explicit CLI ingestion validates the whole corpus and embedding dimensions. It skips an identical corpus and model. When either changes, it prepares all vectors before writing and atomically replaces only the technical corpus. The query retrieves against a read-only snapshot, verifies the digest and uses the pgvector cosine distance with stable chunk IDs for tie-breaking.
+
+The chat routes explicit technical signals before the inventory interpreter. Inventory-only questions still use the D03 interpreter and SQL dispatcher. Technical lookups filter by topic and explicit GPU. Combined questions validate the filters, query available devices, then rank technical excerpts within the matching GPU models. The Qwen3 source selection schema permits only IDs from the retrieved set. The backend renders the curated excerpts and their citation numbers. Available quantities and VRAM per device come from SQL. Technical questions do not overwrite the prior inventory intent kept for short follow-ups.
+
+The existing chat response includes a new discriminator value, `search_technical_docs`, with a source of `technical_corpus`. The frontend accepts both evidence types and hides details until opened. The RAG stages log durations and source IDs through the existing telemetry. Raw questions and excerpts are excluded from persisted telemetry. The flag starts disabled. A technical outage can leave verified SQL facts available in a mixed response.
+
+The initial scope covers the curated topics and one workload per question. Mixed answers support one named GPU or an inclusive per-device VRAM minimum for a broad candidate search. Exact eligibility for a model or runtime configuration needs further evidence. Unknown model, unsupported filters and missing workload constraints can trigger clarification or abstention. Approximate indexing and comparative benchmark results stay outside D04.
