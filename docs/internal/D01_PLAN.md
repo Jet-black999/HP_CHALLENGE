@@ -1,6 +1,6 @@
 # D01 — plano de implementação do backend conversacional
 
-Status: **implementado e verificado em 25/11/2026**. Resultados em [D01_VALIDATION.md](D01_VALIDATION.md). Histórico em [D01_RESUME.md](D01_RESUME.md). Preparado em 25/11/2026, após o candidato informar que conseguiu testar a D00. Prazo da D01: 25/11; MVP integrado: 26/11, conforme [plano de entregas](IMPLEMENTATION_PLAN.md). Datas não substituem os critérios de aceite.
+Status: **implementado e verificado em 25/11/2026**. Resultados em [D01_VALIDATION.md](../validation/D01_VALIDATION.md). Histórico em [D01_RESUME.md](D01_RESUME.md). Preparado em 25/11/2026, após o candidato informar que conseguiu testar a D00. Prazo da D01: 25/11; MVP integrado: 26/11, conforme [plano de entregas](IMPLEMENTATION_PLAN.md). Datas não substituem os critérios de aceite.
 
 ## Objetivo e entrega demonstrável
 
@@ -174,7 +174,7 @@ Abrir a sessão SQL somente durante a ferramenta, em modo somente leitura, e fec
 | `compose.yaml`, `.env.example` | Configuração de chat e acesso ao Ollama no host |
 | `backend/tests/test_chat*.py` | Testes de contratos, workflow, sessões e integração |
 | `backend/scripts/smoke_chat.py` | Cenários reais opt-in contra o endpoint, com sessões isoladas |
-| `docs/D01_VALIDATION.md` | Comandos, resultados efetivos, falhas e limitações |
+| `docs/validation/D01_VALIDATION.md` | Comandos, resultados efetivos, falhas e limitações |
 
 Criar `__init__.py` onde necessário. A divisão pode ser reduzida quando um módulo pequeno puder agrupar responsabilidades relacionadas sem ocultar os controles. Nenhuma tabela nova é necessária na D01.
 
@@ -219,7 +219,7 @@ Testes de regras e falhas usam dependências injetadas; integração verifica Po
 
 D01 concluída quando os cenários essenciais funcionarem pela API com modelo e banco reais, correspondência de argumentos e evidências estiver demonstrada, isolamento/falhas/limites estiverem testados, a D00 não apresentar regressão e os comandos/limitações estiverem registrados. Se houver bloqueio de modelo, registrar a integração pretendida e o critério não atendido, conforme permitido pelo enunciado; não marcar o aceite real como aprovado.
 
-Este documento registra o contrato de implementação. O estado de aceite e os resultados efetivamente executados são mantidos em D01_VALIDATION.md.
+Este documento registra o contrato de implementação. O estado de aceite e os resultados efetivamente executados estão na [validação D01](../validation/D01_VALIDATION.md).
 
 
 ## Ajustes confirmados durante a implementação

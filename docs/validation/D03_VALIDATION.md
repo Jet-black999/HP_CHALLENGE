@@ -20,7 +20,7 @@ Verificada em **25/11/2026, America/Sao_Paulo**. Os artefatos usam UTC e, por is
 | Backend no host com uv, migração/seed e readiness | Aprovados no banco isolado |
 | Inventário original antes/depois da validação | Idêntico, desconsiderando apenas `queried_at` |
 
-Esses grupos têm objetivos e sobreposições diferentes; não são amostras independentes de acurácia. Não houve benchmark EXP-01–EXP-04, holdout ou medição de percentuais de alucinação. [BENCHMARK.md](BENCHMARK.md) continua NOT RUN.
+Esses grupos têm objetivos e sobreposições diferentes; não são amostras independentes de acurácia. Não houve benchmark EXP-01–EXP-04, holdout ou medição de percentuais de alucinação. [BENCHMARK.md](../BENCHMARK.md) continua NOT RUN.
 
 ## Revisão do frontend
 
@@ -33,7 +33,7 @@ A referência [Hack Brasil](https://hackbrasil.com/) foi aberta e inspecionada n
 - Guardas de resposta/histórico rejeitam arrays de dispositivos malformados antes de renderizar. Deadline do cliente é testado sem aguardar 150s reais.
 - Não há métricas decorativas, navegação inativa ou indicação falsa de disponibilidade de modelo/banco.
 
-Arquivos principais: `frontend/src/App.tsx`, `style.css`, `main.tsx`, `api.ts`, `types.ts`, testes, `index.html`, dependências/lockfile e licença da fonte. Diretrizes atualizadas em [UI_GUIDELINES.md](UI_GUIDELINES.md).
+Arquivos principais: `frontend/src/App.tsx`, `style.css`, `main.tsx`, `api.ts`, `types.ts`, testes, `index.html`, dependências/lockfile e licença da fonte. Diretrizes atualizadas em [UI_GUIDELINES.md](../internal/UI_GUIDELINES.md).
 
 ## Ambiente e reprodução limpa
 
@@ -66,7 +66,7 @@ O comando de pull concluiu, reutilizando os blobs existentes e verificando seu d
 
 A migração criou a fixture de 5 modelos/19 dispositivos, nos estados 10/8/1. Repetir o seed, inclusive pelo comando host `uv run --project backend python -m app.db.seed`, não alterou IDs, estados ou timestamps dos dispositivos. `alembic check` informou ausência de diferenças. O host backend também foi iniciado com uv/Uvicorn em 18001 e consultado com sucesso, usando apenas o banco isolado.
 
-Artefato: [d03-setup.json](validation/d03-setup.json).
+Artefato: [d03-setup.json](d03-setup.json).
 
 **Limites dessa reprodução:** imagens/layers já baixadas e o cache de pesos foram reutilizados; o pull não transferiu novamente todos os 2,5 GB. O host/sistema operacional/runtime não foram reinstalados. Docker daemon, outros sistemas e aceleração GPU não foram validados nesta entrega. Isso não é um teste em outra máquina nem um clone de uma revisão já publicada, pois o trabalho ainda aguarda revisão/commit do candidato.
 
@@ -95,7 +95,7 @@ cd frontend
 CHAT_BASE_URL=http://127.0.0.1:18080 npx playwright test --reporter=json
 ```
 
-Resultado: 16 testes de componente/cliente e 13 cenários Chromium aprovados. O relatório completo ficou em `.tools/d03-browser-report.json`; resumo versionável em [d03-browser.json](validation/d03-browser.json).
+Resultado: 16 testes de componente/cliente e 13 cenários Chromium aprovados. O relatório completo ficou em `.tools/d03-browser-report.json`; resumo versionável em [d03-browser.json](d03-browser.json).
 
 `chat.spec.ts` contém três cenários contra serviços reais: conversa A100/follow-up com reload e telemetria; mobile/teclado/nova conversa; e as quatro sugestões com ferramenta, contagem e timestamp correspondentes. `reliability.spec.ts` contém dez cenários de layout/cliente, usando respostas HTTP explicitamente controladas quando precisa testar falhas. Não existe mock de produção.
 
@@ -107,7 +107,7 @@ A auditoria axe foi executada na home em 320/375/768/1440 px, nos erros 503/504 
 backend/.venv/bin/python backend/scripts/smoke_chat.py --base-url http://127.0.0.1:18080 --output docs/validation/d03-functional.json
 ```
 
-Os 11 casos passaram: modelos, resumo, duas A100, follow-up para três, isolamento da sessão, mínimo 48 GB, H100 disponível, consulta em inglês, modelo desconhecido, data futura desconhecida e reserva recusada. Cada resposta factual usa SQL novo e simulado. Artefato: [d03-functional.json](validation/d03-functional.json).
+Os 11 casos passaram: modelos, resumo, duas A100, follow-up para três, isolamento da sessão, mínimo 48 GB, H100 disponível, consulta em inglês, modelo desconhecido, data futura desconhecida e reserva recusada. Cada resposta factual usa SQL novo e simulado. Artefato: [d03-functional.json](d03-functional.json).
 
 ### Falhas reais e recuperação
 
@@ -115,7 +115,7 @@ Os 11 casos passaram: modelos, resumo, duas A100, follow-up para três, isolamen
 OLLAMA_BASE_URL=http://127.0.0.1:11435 DATABASE_URL=postgresql+psycopg://gpu_assistant:local-development-only@127.0.0.1:55433/gpu_assistant backend/.venv/bin/python backend/scripts/smoke_chat_dependencies.py --output docs/validation/d03-dependencies.json
 ```
 
-Casos: Ollama inacessível, modelo inexistente, banco inacessível e deadline de 1 s. Todos passaram sem devolver `answer` inventada, liberando os recursos do serviço. A falha de persistência com banco indisponível gerou o log sanitizado esperado. Artefato: [d03-dependencies.json](validation/d03-dependencies.json).
+Casos: Ollama inacessível, modelo inexistente, banco inacessível e deadline de 1 s. Todos passaram sem devolver `answer` inventada, liberando os recursos do serviço. A falha de persistência com banco indisponível gerou o log sanitizado esperado. Artefato: [d03-dependencies.json](d03-dependencies.json).
 
 Além disso, um roteiro automatizado auxiliar exercitou interrupções físicas na tela, com guarda de labels para modificar somente o projeto `gpu-assistant-d03`:
 
@@ -126,7 +126,7 @@ Além disso, um roteiro automatizado auxiliar exercitou interrupções físicas 
 | Restaurar banco e clicar Retry request | Resposta real com duas A100 disponíveis |
 | Reiniciar `gpu-assistant-d03_api_1` | Registro persistido idêntico; sessão antiga409/session_unknown; New conversation recupera a entrada |
 
-Os serviços foram restaurados em `finally`, inclusive nas tentativas que falharam. Resultado final: quatro casos aprovados. Artefato: [d03-live-dependencies.json](validation/d03-live-dependencies.json).
+Os serviços foram restaurados em `finally`, inclusive nas tentativas que falharam. Resultado final: quatro casos aprovados. Artefato: [d03-live-dependencies.json](d03-live-dependencies.json).
 
 ## Problema encontrado e corrigido
 
@@ -138,7 +138,7 @@ Referências consultadas: [parâmetros libpq do PostgreSQL16](https://www.postgr
 
 ## Entrega e limites restantes
 
-O [README](../README.md) agora prioriza instalação, exemplos, configuração, testes e limites. O [roteiro de demonstração](DEMO.md) tem 3–5 min e checklist FR01–FR07/parte chat de FR11. O [guia do repositório](REPOSITORY_GUIDE.md) e a arquitetura foram atualizados. Os checkboxes D03 representam somente verificações executadas.
+O [README](../../README.md) agora prioriza instalação, exemplos, configuração, testes e limites. O [roteiro de demonstração](../internal/DEMO.md) tem 3–5 min e checklist FR01–FR07/parte chat de FR11. O [guia do repositório](../internal/REPOSITORY_GUIDE.md) e a arquitetura foram atualizados. Os checkboxes D03 representam somente verificações executadas.
 
 Permanecem os limites do MVP: um worker com sessões em memória, telemetria best effort, endpoints locais sem contas, entendimento conservador de linguagem, ausência de RAG/dashboard/benchmark. Não foi feito teste de carga geral, matriz multi-browser ou avaliação manual completa de acessibilidade. Publicação, commit/push e submissão permanecem ações do candidato.
 

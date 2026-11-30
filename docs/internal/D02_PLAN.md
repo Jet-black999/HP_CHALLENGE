@@ -23,4 +23,4 @@ Autorizada pelo candidato em 25/11/2026, após D00/D01 e envio dessas entregas a
 4. Construir imagens com dependências verificadas/fixadas, aplicar migração sem alterar inventário e testar conversa real pelo navegador em desktop e 375px.
 5. Verificar registro persistente após reinício da API; atualizar guia, arquitetura, README e relatório com resultados efetivos.
 
-Aceite final e comandos: [D02_VALIDATION.md](D02_VALIDATION.md). Entrega termina para revisão do candidato; D03 depende de autorização.
+Aceite final e comandos: [D02_VALIDATION.md](../validation/D02_VALIDATION.md). Entrega termina para revisão do candidato; D03 depende de autorização.

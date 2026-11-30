@@ -6,7 +6,7 @@ The demo uses the simulated inventory and the SQL queries in the default profile
 
 ## Preparation
 
-1. Follow the [quick start](../README.md#quick-start) with both Compose files. Wait for migrations and seeding.
+1. Follow the [quick start](../../README.md#quick-start) with both Compose files. Wait for migrations and seeding.
 2. Check `/ready` and the installed model in the Ollama service. The first request may take longer while the model loads.
 3. Open [localhost:8080](http://localhost:8080) and select **New conversation** if the tab has history. Keep [Swagger](http://localhost:8000/docs) and the README open in separate tabs.
 4. If you warm up the model before presenting, start a new conversation and report that the model was already loaded when timing a response.
@@ -52,4 +52,4 @@ Wait while the UI shows **Running query**. If a dependency fails, restore the se
 - **Where is the model used?** It interprets questions and calls tools through the LlamaIndex/Ollama adapter. The backend validates proposals and renders the quantities from SQL.
 - **What is RAG used for?** D04 adds bilingual notes with public sources and pgvector retrieval. Mixed questions combine technical passages with current SQL availability.
 - **What does a restart affect?** The API stores context in memory. PostgreSQL keeps execution metadata, and the chat needs a fresh session.
-- **What was measured?** Functional tests verify the scenarios that were run. The benchmark covers ten inventory cases in four modes with a fixed rubric. The [report](BENCHMARK.md) describes the sample and limitations.
+- **What was measured?** Functional tests verify the scenarios that were run. The benchmark covers ten inventory cases in four modes with a fixed rubric. The [report](../BENCHMARK.md) describes the sample and limitations.

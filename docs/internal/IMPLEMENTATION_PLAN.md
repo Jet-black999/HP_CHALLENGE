@@ -28,11 +28,11 @@ Prioritize D00–D03. D04/D05 may be brought forward after the conversational pa
 
 Acceptance: fresh PostgreSQL migration/seed produce 5 models, 19 devices, 10 available, 8 in use and 1 maintenance. Repeating seed preserves existing state. Actual PostgreSQL tests cover counts, aliases, inclusive memory filters, combined filters and unknown models. Report real inference smoke-test results separately; DB completion does not imply model integration works.
 
-D00 verified on 24 Nov 2026: 43 tests passed against real PostgreSQL; Compose build/start and real Qwen3/LlamaIndex tool selection passed. See [D00 verification](D00_VALIDATION.md) for commands, environment and limitations.
+D00 verified on 24 Nov 2026: 43 tests passed against real PostgreSQL; Compose build/start and real Qwen3/LlamaIndex tool selection passed. See [D00 verification](../validation/D00_VALIDATION.md) for commands, environment and limitations.
 
 ## D01 — conversational backend
 
-Detailed implementation proposal: [D01_PLAN.md](D01_PLAN.md), prepared 25 Nov. Status: verified complete on 25 Nov. See [D01_VALIDATION.md](D01_VALIDATION.md): 81 automated tests, 11 real-model functional cases and 4 real dependency-failure cases passed. The pause checkpoint [D01_RESUME.md](D01_RESUME.md) is historical.
+Detailed implementation proposal: [D01_PLAN.md](D01_PLAN.md), prepared 25 Nov. Status: verified complete on 25 Nov. See [D01_VALIDATION.md](../validation/D01_VALIDATION.md): 81 automated tests, 11 real-model functional cases and 4 real dependency-failure cases passed. The pause checkpoint [D01_RESUME.md](D01_RESUME.md) is historical.
 
 - [x] Implement agent adapter and four validated inventory tools, bounded execution and explicit dependency failures.
 - [x] Define structured intent, tool-result/evidence contracts and deterministic formatting. Check correspondence between requested and queried model, quantity, memory and state; clarify when uncertain.
@@ -51,7 +51,7 @@ Acceptance: actual local model and PostgreSQL answer supported inventory scenari
 
 Acceptance: a browser question receives the actual backend response. Frontend build/typecheck and connected chat smoke check pass. At least one real run has inspectable execution records; no fabricated telemetry is shown.
 
-D02 verified on 25 Nov 2026: 93 backend tests, 13 frontend tests and 2 real Chromium scenarios passed. Trace persistence/restart, unchanged inventory and Compose UI verified. See [D02 verification](D02_VALIDATION.md) and [implementation scope](D02_PLAN.md).
+D02 verified on 25 Nov 2026: 93 backend tests, 13 frontend tests and 2 real Chromium scenarios passed. Trace persistence/restart, unchanged inventory and Compose UI verified. See [D02 verification](../validation/D02_VALIDATION.md) and [implementation scope](D02_PLAN.md).
 
 ## D03 — Thursday MVP release candidate
 
@@ -63,7 +63,7 @@ D02 verified on 25 Nov 2026: 93 backend tests, 13 frontend tests and 2 real Chro
 
 Acceptance: another developer can follow verified instructions and demonstrate inventory listing, availability, memory filtering, follow-up and unknown-model/error handling. No open defect corrupts inventory facts or prevents the core demonstration. Benchmark percentages, RAG and dashboard are extensions. Record any unmet check explicitly.
 
-D03 verified on 25 Nov 2026: terminal-style UI refinement, 93 backend tests, 16 frontend tests, 13 browser scenarios, 11 real functional cases and two groups of four dependency/recovery checks passed. Isolated setup with fresh package environments/database and preserved original inventory verified. See [D03 validation](D03_VALIDATION.md) and [demo/checklist](DEMO.md). Images/weights were reused; publication remains candidate-controlled.
+D03 verified on 25 Nov 2026: terminal-style UI refinement, 93 backend tests, 16 frontend tests, 13 browser scenarios, 11 real functional cases and two groups of four dependency/recovery checks passed. Isolated setup with fresh package environments/database and preserved original inventory verified. See [D03 validation](../validation/D03_VALIDATION.md) and [demo/checklist](DEMO.md). Images/weights were reused; publication remains candidate-controlled.
 
 ## D04 — technical RAG extension
 
@@ -74,7 +74,7 @@ D03 verified on 25 Nov 2026: terminal-style UI refinement, 93 backend tests, 16 
 
 Acceptance: known queries retrieve labeled evidence, technical claims cite sources, mixed answers also query fresh SQL, and SQL-only chat works with RAG disabled or embeddings unavailable. Test ingest/retrieval/provenance and record actual local-model results.
 
-D04 verified locally on 28 Nov 2026. Seven notes and eight chunks indexed, 101 backend tests, 16 frontend tests, 10 real development cases and the live browser scenario passed. The 11 inventory cases passed under all three retrieval configurations. See [D04 verification](D04_VALIDATION.md) and [frozen corpus](validation/d04-corpus.json).
+D04 verified locally on 28 Nov 2026. Seven notes and eight chunks indexed, 101 backend tests, 16 frontend tests, 10 real development cases and the live browser scenario passed. The 11 inventory cases passed under all three retrieval configurations. See [D04 verification](../validation/D04_VALIDATION.md) and [frozen corpus](../validation/d04-corpus.json).
 
 ## D05 — dashboard and comparative evaluation
 
@@ -84,7 +84,7 @@ D04 verified locally on 28 Nov 2026. Seven notes and eight chunks indexed, 101 b
 - [x] Add inventory dashboard and actual operational/benchmark panels with periods, sample sizes and not-run states.
 - [x] Record the reduced inventory benchmark in BENCHMARK.md with real artifacts and limitations.
 
-The reduced inventory comparison ran on 29 Nov 2026 across four modes, ten cases and twelve turns. Full dataset preparation, independent review and technical holdout remain open. See [BENCHMARK.md](BENCHMARK.md).
+The reduced inventory comparison ran on 29 Nov 2026 across four modes, ten cases and twelve turns. Full dataset preparation, independent review and technical holdout remain open. See [BENCHMARK.md](../BENCHMARK.md).
 
 Acceptance: dashboard values trace to API/persisted results. Metrics use documented denominators and final rendered answers. Holdout results do not tune the submitted configuration. Incomplete comparisons are labeled partial; never invent missing results.
 
@@ -97,7 +97,7 @@ Acceptance: dashboard values trace to API/persisted results. Metrics use documen
 
 Acceptance: reviewed final artifact and working public GitHub URL, with candidate prepared to explain the solution. Publication/submission requires user authorization; no automatic contact with recruitment.
 
-Local rehearsal and remaining publication checks are recorded in [D06 validation](D06_VALIDATION.md). Maintenance routing and equivalent-answer scoring are tracked in the [future improvements plan](POST_DELIVERY_PLAN.md).
+Local rehearsal and remaining publication checks are recorded in [D06 validation](../validation/D06_VALIDATION.md). Maintenance routing and equivalent-answer scoring are tracked in the [future improvements plan](POST_DELIVERY_PLAN.md).
 
 ## Completion and contingency
 

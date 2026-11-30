@@ -25,7 +25,7 @@ flowchart TD
 
 ## Estado da implementação
 
-D00 criou o inventário. D01 adicionou o backend conversacional. D02 trouxe chat e telemetria. D03 revisou o MVP. D04 acrescentou a recuperação técnica opcional. D05 trouxe o dashboard e a comparação reduzida de inventário. [D00](D00_VALIDATION.md) · [D01](D01_VALIDATION.md) · [D02](D02_VALIDATION.md) · [D03](D03_VALIDATION.md)
+D00 criou o inventário. D01 adicionou o backend conversacional. D02 trouxe chat e telemetria. D03 revisou o MVP. D04 acrescentou a recuperação técnica opcional. D05 trouxe o dashboard e a comparação reduzida de inventário. [D00](validation/D00_VALIDATION.md) · [D01](validation/D01_VALIDATION.md) · [D02](validation/D02_VALIDATION.md) · [D03](validation/D03_VALIDATION.md)
 
 ## Organização do repositório
 
@@ -56,22 +56,7 @@ O PostgreSQL guarda inventário, telemetria e corpus técnico. O runner offline 
 
 ## API HTTP
 
-| Método | Rota | Contrato |
-|---|---|---|
-| GET | `/health` | Liveness do processo. |
-| GET | `/ready` | Prontidão do PostgreSQL. O estado do modelo é verificado no chat. |
-| GET | `/api/v1/gpus/models` | Especificações e contagens por modelo. |
-| GET | `/api/v1/gpus/devices` | Dispositivos com filtros opcionais `model`, `min_memory_gb` e `status`. |
-| GET | `/api/v1/gpus/summary` | Contagens por estado e modelo, VRAM e horário da consulta. |
-| GET | `/api/v1/gpus/availability` | Quantidade positiva, modelo e VRAM mínima opcionais. Retorna total, disponíveis, `can_allocate` e IDs elegíveis. |
-| POST | `/api/v1/chat` | Recebe `{message, session_id?}` e retorna `{answer, session_id, run_id, evidence[], status}`. |
-| GET | `/api/v1/telemetry/runs/{run_id}` | Metadados persistidos. HTTP 404 quando ausentes e 503 quando indisponíveis. |
-| GET | `/api/v1/metrics/overview` | Agregados interativos por período, com tamanho de amostra e tokens opcionais. |
-| GET | `/api/v1/evaluations/latest` | Agregados versionados por experimento ou estado `not_run`. |
-
-Pydantic valida os contratos JSON. Erro de parâmetros retorna 422, indisponibilidade de dependência retorna 503, prazo excedido retorna 504 e erro inesperado retorna 500 com ID de requisição. Esclarecimento e ausência de dados são resultados conversacionais. O Compose padrão atende em localhost com origens CORS explícitas.
-
-As respostas de inventário incluem `simulated: true` e `queried_at` com fuso horário. Dispositivos incluem `updated_at` e `available_from` opcional. Modelo desconhecido gera 404 com `unknown_model` nas rotas de inventário. Uma consulta válida sem dispositivos correspondentes retorna 200 com zero resultados. A consulta de inventário usa transação somente leitura com snapshot repetível. As gravações de telemetria usam transações separadas. Erros usam `{error: {code, message, request_id}}` e `X-Request-ID`.
+O FastAPI expõe rotas de saúde, inventário, chat, telemetria e avaliação. Pydantic valida os contratos HTTP. As consultas de inventário usam transações somente leitura com snapshot repetível. A telemetria é gravada em transações separadas. Os dois arquivos Compose locais publicam as portas em localhost e a API usa origens CORS explícitas. Consulte a [referência da API](API.md) para rotas, evidências e erros.
 
 ## Ferramentas autorizadas
 
@@ -85,7 +70,7 @@ A seleção passa pelo adaptador LlamaIndex e pela lista de ferramentas autoriza
 
 ## Configuração local
 
-O Compose usa a imagem PostgreSQL com pgvector fixada por digest. O navegador acessa o Nginx na porta 8080, que encaminha solicitações à API na porta 8000. O arquivo opcional `compose.ollama.yaml` adiciona o Ollama à rede interna com cache local dos modelos. Também é possível executar o Ollama no host e definir um endereço acessível ao backend. No Linux, a ligação precisa ser permitida pelo serviço e pelo firewall.
+O Compose usa a imagem PostgreSQL com pgvector fixada por digest. O navegador acessa o Nginx na porta 8080, que encaminha solicitações à API na porta 8000. O início rápido acrescenta `compose.ollama.yaml` para usar o Ollama na rede interna com cache local dos modelos. O Compose base pode usar um Ollama acessível no host via `OLLAMA_CONTAINER_BASE_URL`. Quando a API roda diretamente no host, use `OLLAMA_BASE_URL`.
 
 As principais opções são `DATABASE_URL`, `OLLAMA_BASE_URL`, `LLM_MODEL=qwen3:4b-instruct-2507-q4_K_M`, `EMBEDDING_MODEL=bge-m3`, `RAG_ENABLED=false`, `RAG_TOP_K=5`, `MAX_TOOL_CALLS=6` e `CHAT_TIMEOUT_SECONDS=120`. Use um worker com uma inferência ativa por vez. Registre se o modelo estava carregado ao medir tempos.
 
@@ -97,7 +82,7 @@ Referências oficiais [LlamaIndex](https://developers.llamaindex.ai/python/frame
 
 A API mantém até 100 sessões, com expiração após 30 minutos sem uso, dez pares de pergunta e resposta e 8.000 caracteres de histórico. A entrada tem limite de 2.000 caracteres. Cada chamada ao modelo pode gerar até 256 tokens. O fluxo de inventário admite até três chamadas ao modelo, com uma correção, e uma execução de ferramenta. Outra sessão recebe 429 durante a inferência. Uma requisição simultânea na mesma sessão recebe 409.
 
-Os estados do chat são `answered`, `needs_clarification`, `no_data` e `unsupported`. Um modelo ausente gera HTTP 200 com `no_data` no chat. Sessão desconhecida ou expirada usa 409. O erro inclui os IDs disponíveis de requisição, sessão e execução. [ADR 002](adr/002-chat-orchestration.md) · [Plano D01](D01_PLAN.md)
+Os estados do chat são `answered`, `needs_clarification`, `no_data` e `unsupported`. Um modelo ausente gera HTTP 200 com `no_data` no chat. Sessão desconhecida ou expirada usa 409. O erro inclui os IDs disponíveis de requisição, sessão e execução. [ADR 002](adr/002-chat-orchestration.md) · [Plano D01](internal/D01_PLAN.md)
 
 ## D02 navegador e telemetria
 
@@ -107,13 +92,13 @@ O React usa a mesma origem para chamar `/api/v1/chat` pelo Vite na porta 5173 ou
 
 `SQLTelemetry` guarda atomicamente a execução e suas chamadas em uma transação separada, com conexão em até três segundos e instruções de até um segundo. Uma falha registra o ID da execução e preserva a resposta original. Cancelamento assíncrono pode registrar etapas interrompidas. Encerrar o processo pode perder dados ainda pendentes. Totais de tokens dependem dos contadores de todas as chamadas correspondentes. Sem chamadas, o total é zero. Erros de validação do corpo ocorrem antes de registrar a execução.
 
-O registro consultado pela API omite texto e identificadores de sessão. O Nginx usa o resolver de `/etc/resolv.conf` com cache de cinco segundos para acompanhar mudanças do endereço da API. O prazo do proxy e do cliente é de 150 segundos. O prazo de chat fica em 120. A interface usa arquivos como `App.tsx`, `Evidence.tsx`, `Dashboard.tsx`, `api.ts`, `storage.ts`, `types.ts` e `style.css`. [Plano D02](D02_PLAN.md) · [Validação D02](D02_VALIDATION.md) · [Vite](https://vite.dev/config/server-options.html#server-proxy) · [Nginx](https://nginx.org/en/docs/http/ngx_http_proxy_module.html#proxy_read_timeout)
+O registro consultado pela API omite texto e identificadores de sessão. O Nginx usa o resolver de `/etc/resolv.conf` com cache de cinco segundos para acompanhar mudanças do endereço da API. O prazo do proxy e do cliente é de 150 segundos. O prazo de chat fica em 120. A interface usa arquivos como `App.tsx`, `Evidence.tsx`, `Dashboard.tsx`, `api.ts`, `storage.ts`, `types.ts` e `style.css`. [Plano D02](internal/D02_PLAN.md) · [Validação D02](validation/D02_VALIDATION.md) · [Vite](https://vite.dev/config/server-options.html#server-proxy) · [Nginx](https://nginx.org/en/docs/http/ngx_http_proxy_module.html#proxy_read_timeout)
 
 ## D03 confiabilidade e apresentação
 
-A interface segue um estilo de terminal monoespaçado, com quatro atalhos de inventário e evidências expansíveis. A UI valida a forma das evidências e mostra IDs de erro nos detalhes. [Diretrizes](UI_GUIDELINES.md) · [Roteiro](DEMO.md)
+A interface segue um estilo de terminal monoespaçado, com quatro atalhos de inventário e evidências expansíveis. A UI valida a forma das evidências e mostra IDs de erro nos detalhes. [Diretrizes](internal/UI_GUIDELINES.md)
 
-A obtenção e a abertura de conexões PostgreSQL têm prazo de três segundos. TCP usa keepalives com inatividade de 2 segundos, intervalo de 1 segundo, contagem 2 e `tcp_user_timeout=3000ms` em sistemas compatíveis. A API do Compose usa DNS com `timeout:1`, `attempts:1` e `ndots:0`. Esses ajustes complementam o limite das instruções SQL. O Ollama no Compose aceita porta e caminho de cache configuráveis. A reprodução D03 usou ambiente de código e volume PostgreSQL novos com cache de imagens e pesos existente. [Validação D03](D03_VALIDATION.md) · [libpq](https://www.postgresql.org/docs/16/libpq-connect.html#LIBPQ-PARAMKEYWORDS) · [Compose DNS](https://docs.docker.com/reference/compose-file/services/#dns_opt)
+A obtenção e a abertura de conexões PostgreSQL têm prazo de três segundos. TCP usa keepalives com inatividade de 2 segundos, intervalo de 1 segundo, contagem 2 e `tcp_user_timeout=3000ms` em sistemas compatíveis. A API do Compose usa DNS com `timeout:1`, `attempts:1` e `ndots:0`. Esses ajustes complementam o limite das instruções SQL. O Ollama no Compose aceita porta e caminho de cache configuráveis. A reprodução D03 usou ambiente de código e volume PostgreSQL novos com cache de imagens e pesos existente. [Validação D03](validation/D03_VALIDATION.md) · [libpq](https://www.postgresql.org/docs/16/libpq-connect.html#LIBPQ-PARAMKEYWORDS) · [Compose DNS](https://docs.docker.com/reference/compose-file/services/#dns_opt)
 
 ## D04 recuperação técnica
 

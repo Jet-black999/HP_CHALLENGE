@@ -10,7 +10,7 @@ Language and context provenance are computed in the backend, rather than request
 
 No database session remains open during inference. Tool execution creates/closes its own read-only session in a worker thread. No database migration is required. Sessions and inference admission are local to one process; deploy with one worker.
 
-The host's Ollama build reports 0.0.0 and is not reachable from the existing container when bound to host loopback. An optional compose.ollama.yaml runs the official image in the internal application network, with its local model cache mounted and standard port bound only to localhost. This keeps Ollama as the inference engine and makes the deployment option explicit. Final versions, results and remaining limitations belong in D01_VALIDATION.md.
+The host's Ollama build reports 0.0.0 and is not reachable from the existing container when bound to host loopback. An optional compose.ollama.yaml runs the official image in the internal application network, with its local model cache mounted and standard port bound only to localhost. This keeps Ollama as the inference engine and makes the deployment option explicit. Final versions, results and remaining limitations are recorded in the [D01 validation](../validation/D01_VALIDATION.md).
 
 Alternatives: unrestricted FunctionAgent final text would require an additional evidence guard and can add model calls; pure rule-based routing would omit the requested real model/tool integration. The bounded adapter keeps both model interpretation and actual Function Calling while making authorization and factual rendering explicit in application code.
 

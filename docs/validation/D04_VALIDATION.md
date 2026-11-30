@@ -13,7 +13,7 @@ Validação em 28/11/2026, no ambiente local isolado PostgreSQL 16 com pgvector 
 | Falha isolada do BGE-M3 | A pergunta puramente técnica informou indisponibilidade. A pergunta mista manteve os fatos confirmados por SQL. |
 | Navegador | Consulta SQL e mista em sequência. As duas evidências ficaram acessíveis e o histórico foi restaurado após recarregar a aba. |
 
-O resumo dos resultados está em [d04-functional.json](validation/d04-functional.json). O [manifesto do corpus](validation/d04-corpus.json) congela os IDs dos trechos, hashes, versões das fontes, digest e configuração da busca para a D05.
+O resumo dos resultados está em [d04-functional.json](d04-functional.json). O [manifesto do corpus](d04-corpus.json) congela os IDs dos trechos, hashes, versões das fontes, digest e configuração da busca para a D05.
 
 ## Banco e ingestão
 

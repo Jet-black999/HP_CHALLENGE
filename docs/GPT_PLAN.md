@@ -1,3 +1,5 @@
+> Plano histórico de Azure. O plano vigente para a demonstração está em [GOOGLE_CLOUD_DEPLOYMENT.md](GOOGLE_CLOUD_DEPLOYMENT.md).
+
 Sim. Você pode hospedar o projeto de forma que os avaliadores da HP recebam apenas um link, abram a aplicação no navegador e interajam com o assistente **sem precisar instalar Python, Docker, PostgreSQL ou Ollama nos computadores deles**.
 
 Isso seria um complemento interessante à entrega do código-fonte no GitHub. Facilitaria a avaliação e demonstraria que você também sabe realizar o deployment de uma aplicação de inteligência artificial.

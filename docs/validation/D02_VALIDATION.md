@@ -18,7 +18,7 @@ Verificada em **25/11/2026**, após autorização do candidato. D02 implementada
 | Sessão antiga depois do reinício | 409 `session_unknown`, com rejeição também persistida |
 | Proxy de desenvolvimento Vite5173 | Tela servida e `/health` encaminhado à API real |
 
-As verificações são funcionais, não resultados de acurácia nem experimentos EXP-01–EXP-04. [BENCHMARK.md](BENCHMARK.md) permanece sem resultados.
+As verificações são funcionais, não resultados de acurácia nem experimentos EXP-01–EXP-04. [BENCHMARK.md](../BENCHMARK.md) permanece sem resultados.
 
 ## O que foi entregue
 
@@ -76,7 +76,7 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
-O último teste foi executado também com reporter JSON: `npx playwright test --reporter=json`, salvo localmente em `.tools/d02-browser-report.json`. O resultado resumido versionável está em [d02-browser.json](validation/d02-browser.json). Ambos os cenários passaram em aproximadamente 29 segundos no último run; isso é duração da verificação, não benchmark de latência do agente.
+O último teste foi executado também com reporter JSON: `npx playwright test --reporter=json`, salvo localmente em `.tools/d02-browser-report.json`. O resultado resumido versionável está em [d02-browser.json](d02-browser.json). Ambos os cenários passaram em aproximadamente 29 segundos no último run; isso é duração da verificação, não benchmark de latência do agente.
 
 ## Verificação real e artefatos
 
@@ -84,7 +84,7 @@ Desktop1280×720: pergunta `Existem duas A100 disponíveis?` recebeu resposta af
 
 Mobile375×812: sem overflow horizontal; input/botão visíveis, Shift+Enter/Enter funcionando; solicitação de reserva foi recusada sem consulta ao inventário, e nova conversa restaurou o estado inicial. Screenshots desktop/mobile/conversa foram inspecionados visualmente. Os testes também verificam que o composer não cobre os atalhos nem a última resposta.
 
-A primeira execução real gerou o run `b98cd730-e9cf-432e-b6c9-eac21005b674`, com 612 tokens de entrada e 79 de saída, somados dos contadores retornados pelo Ollama. O registro permaneceu idêntico após reinício da API. A sessão antiga deixou de existir e recebeu 409, com zero tokens e nenhuma ferramenta na telemetria da rejeição. Evidências: [d02-persistence.json](validation/d02-persistence.json).
+A primeira execução real gerou o run `b98cd730-e9cf-432e-b6c9-eac21005b674`, com 612 tokens de entrada e 79 de saída, somados dos contadores retornados pelo Ollama. O registro permaneceu idêntico após reinício da API. A sessão antiga deixou de existir e recebeu 409, com zero tokens e nenhuma ferramenta na telemetria da rejeição. Evidências: [d02-persistence.json](d02-persistence.json).
 
 São dados de perguntas sintéticas da verificação; não há conteúdo pessoal nem raciocínio do modelo nos artefatos públicos. Screenshots, relatórios completos e logs de build ficam nos diretórios ignorados `frontend/test-results/` e `.tools/`.
 

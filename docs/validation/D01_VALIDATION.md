@@ -74,10 +74,10 @@ The deadline case configures a one-second total timeout specifically to exercise
 
 Public reproduction artifacts contain only synthetic questions and simulated fixture data:
 
-- [Functional requests and responses](validation/d01-functional.json)
-- [Dependency failure responses](validation/d01-dependencies.json)
-- [Model digest, quantization and package versions](validation/d01-environment.json)
-- [Initial two-query Instruct comparison](validation/d01-model-comparison.json)
+- [Functional requests and responses](d01-functional.json)
+- [Dependency failure responses](d01-dependencies.json)
+- [Model digest, quantization and package versions](d01-environment.json)
+- [Initial two-query Instruct comparison](d01-model-comparison.json)
 
 Both the API image build and explicit API recreation completed. The container was checked for the configured Instruct model and current dynamic schema, so these results are attributed to the deployed revision rather than an older container. The local provider was Podman Compose; Docker's own Compose implementation was not separately executed.
 

@@ -1,10 +1,10 @@
 # Guia do repositório e da implementação atual
 
-Este guia descreve a fundação de inventário **D00**, o backend conversacional **D01** o chat/telemetria **D02** e a revisão do MVP **D03**. As verificações são registradas por entrega. Foi preparado a partir da leitura dos arquivos do projeto. O histórico dos comandos e resultados está em [D00_VALIDATION.md](D00_VALIDATION.md), [D01_VALIDATION.md](D01_VALIDATION.md) e [D02_VALIDATION.md](D02_VALIDATION.md); instalação e execução estão no [README](../README.md).
+Este guia descreve a fundação de inventário **D00**, o backend conversacional **D01** o chat/telemetria **D02** e a revisão do MVP **D03**. As verificações são registradas por entrega. Foi preparado a partir da leitura dos arquivos do projeto. O histórico dos comandos e resultados está em [D00_VALIDATION.md](../validation/D00_VALIDATION.md), [D01_VALIDATION.md](../validation/D01_VALIDATION.md) e [D02_VALIDATION.md](../validation/D02_VALIDATION.md); instalação e execução estão no [README](../../README.md).
 
-**Atualização de 25/11:** a D01 foi concluída com 81 testes automatizados, 11 casos funcionais reais e quatro cenários reais de falhas aprovados. Consulte [D01_VALIDATION.md](D01_VALIDATION.md) para o estado de aceite e [ADR 002](adr/002-chat-orchestration.md) para as decisões do fluxo conversacional.
+**Atualização de 25/11:** a D01 foi concluída com 81 testes automatizados, 11 casos funcionais reais e quatro cenários reais de falhas aprovados. Consulte [D01_VALIDATION.md](../validation/D01_VALIDATION.md) para o estado de aceite e [ADR 002](../adr/002-chat-orchestration.md) para as decisões do fluxo conversacional.
 
-**D02/D03:** interface em `http://localhost:8080`, histórico na aba e metadados de execução persistidos; detalhes e limitações em [D02_VALIDATION.md](D02_VALIDATION.md).
+**D02/D03:** interface em `http://localhost:8080`, histórico na aba e metadados de execução persistidos; detalhes e limitações em [D02_VALIDATION.md](../validation/D02_VALIDATION.md).
 
 ## 1. O que já está implementado
 
@@ -128,24 +128,16 @@ HP_CHALLENGE/
 │   ├── .dockerignore
 │   └── nginx.conf
 └── docs/
-    ├── REPOSITORY_GUIDE.md
+    ├── API.md
+    ├── DEVELOPMENT.md
     ├── REQUIREMENTS.md
     ├── ARCHITECTURE.md
-    ├── IMPLEMENTATION_PLAN.md
     ├── EVALUATION.md
-    ├── UI_GUIDELINES.md
     ├── BENCHMARK.md
-    ├── D00_VALIDATION.md
-    ├── D01_PLAN.md
-    ├── D01_RESUME.md
-    ├── D01_VALIDATION.md
-    ├── D02_PLAN.md
-    ├── D02_VALIDATION.md
     ├── adr/
-    │   ├── 001-architecture.md
-    │   └── 002-chat-orchestration.md
-    ├── Desafio_2026.pdf                         [referência local]
-    └── Captura de tela de 2026-11-24 18-56-22.png [referência local]
+    ├── assets/
+    ├── internal/   # planos, roteiro de apresentação e este guia
+    └── validation/ # relatórios por entrega e dados de verificação
 ```
 
 A árvore mostra os arquivos de código, configuração e documentação. Ambientes Python, caches e ferramentas geradas localmente são explicados na seção 10.
@@ -154,12 +146,12 @@ A árvore mostra os arquivos de código, configuração e documentação. Ambien
 
 | Arquivo | Responsabilidade |
 |---|---|
-| [README.md](../README.md) | Entrada principal: objetivo, execução em contêiner/host, endpoints, exemplos, testes, seed e limitações. |
-| [AGENTS.md](../AGENTS.md) | Instruções de desenvolvimento: stack, regras do inventário, documentação de referência e critérios para avançar entre entregas. Não é executado pela API. |
-| [CODEX_START.md](../CODEX_START.md) | Instruções da próxima entrega autorizada, atualizadas conforme o progresso. Sua existência não inicia implementação automaticamente. |
-| [compose.yaml](../compose.yaml) | Define os serviços `db`, `migrate`, `api` e `frontend`, dependências de inicialização, portas locais, healthchecks e volume persistente. |
-| [.env.example](../.env.example) | Modelo de configuração com valores locais de desenvolvimento. Pode ser copiado para `.env`. |
-| [.gitignore](../.gitignore) | Exclui do versionamento `.env`, ambientes, caches, ferramentas, pesos locais, PDFs de contexto e imagens PNG. O arquivo `.env.example` permanece incluído. |
+| [README.md](../../README.md) | Entrada principal: objetivo, execução em contêiner/host, endpoints, exemplos, testes, seed e limitações. |
+| [AGENTS.md](../../AGENTS.md) | Instruções de desenvolvimento: stack, regras do inventário, documentação de referência e critérios para avançar entre entregas. Não é executado pela API. |
+| [CODEX_START.md](../../CODEX_START.md) | Instruções da próxima entrega autorizada, atualizadas conforme o progresso. Sua existência não inicia implementação automaticamente. |
+| [compose.yaml](../../compose.yaml) | Define os serviços `db`, `migrate`, `api` e `frontend`, dependências de inicialização, portas locais, healthchecks e volume persistente. |
+| [.env.example](../../.env.example) | Modelo de configuração com valores locais de desenvolvimento. Pode ser copiado para `.env`. |
+| [.gitignore](../../.gitignore) | Exclui do versionamento `.env`, ambientes, caches, ferramentas, pesos locais, PDFs de contexto e imagens PNG. O arquivo `.env.example` permanece incluído. |
 
 O Compose usa o volume `postgres_data` para persistir os dados fora da camada temporária do contêiner. Esse volume é administrado pelo runtime de contêineres e não aparece como uma pasta de dados dentro de `backend/`.
 
@@ -169,13 +161,13 @@ A aplicação é um monólito modular: um backend organizado por responsabilidad
 
 ### `main.py`: criação e funcionamento da API
 
-[main.py](../backend/app/main.py) expõe `create_app(settings)` e a instância `app` carregada pelo Uvicorn. Na inicialização cria o engine SQLAlchemy; no encerramento libera seus recursos. Também registra CORS, rotas de inventário, endpoints de saúde, identificadores de requisição e tratamento de erros.
+[main.py](../../backend/app/main.py) expõe `create_app(settings)` e a instância `app` carregada pelo Uvicorn. Na inicialização cria o engine SQLAlchemy; no encerramento libera seus recursos. Também registra CORS, rotas de inventário, endpoints de saúde, identificadores de requisição e tratamento de erros.
 
 O engine administra conexões com o PostgreSQL. Criá-lo não aplica migrações nem insere dados; a preparação do banco é responsabilidade de comandos separados.
 
 ### `api/`: entrada HTTP
 
-[api/inventory.py](../backend/app/api/inventory.py) define os quatro endpoints de inventário. Recebe parâmetros de URL, valida limites básicos, obtém a sessão pela injeção de dependências do FastAPI e cria `InventoryService(InventoryRepository(session))`.
+[api/inventory.py](../../backend/app/api/inventory.py) define os quatro endpoints de inventário. Recebe parâmetros de URL, valida limites básicos, obtém a sessão pela injeção de dependências do FastAPI e cria `InventoryService(InventoryRepository(session))`.
 
 As funções `list_models`, `summary`, `devices` e `availability` chamam o serviço e devolvem os respectivos schemas. A lógica SQL fica no repositório.
 
@@ -183,8 +175,8 @@ As funções `list_models`, `summary`, `devices` e `availability` chamam o servi
 
 | Arquivo | Conteúdo |
 |---|---|
-| [config.py](../backend/app/core/config.py) | Classe `Settings`, carregamento de variáveis/arquivos `.env`, URL do banco, origens CORS e parâmetros atuais/futuros da integração com modelos. `DATABASE_URL` usa `SecretStr` para ocultar sua representação comum. |
-| [errors.py](../backend/app/core/errors.py) | Exceção `UnknownModelError`, usada quando um modelo solicitado não está no inventário. O tratamento HTTP converte essa condição em 404. |
+| [config.py](../../backend/app/core/config.py) | Classe `Settings`, carregamento de variáveis/arquivos `.env`, URL do banco, origens CORS e parâmetros atuais/futuros da integração com modelos. `DATABASE_URL` usa `SecretStr` para ocultar sua representação comum. |
+| [errors.py](../../backend/app/core/errors.py) | Exceção `UnknownModelError`, usada quando um modelo solicitado não está no inventário. O tratamento HTTP converte essa condição em 404. |
 
 Configurações de chat são usadas pela D01; as de embeddings/RAG permanecem reservadas à entrega correspondente.
 
@@ -192,9 +184,9 @@ Configurações de chat são usadas pela D01; as de embeddings/RAG permanecem re
 
 | Arquivo | Conteúdo |
 |---|---|
-| [models.py](../backend/app/db/models.py) | `Base`, enum `DeviceStatus` e modelos ORM `GPUModel`/`GPUDevice`, com colunas, relacionamento e restrições. |
-| [session.py](../backend/app/db/session.py) | `build_engine` e dependência `get_session`. Configura conexão, timeouts e isolamento; inicia transações HTTP com `SET TRANSACTION READ ONLY`. |
-| [seed.py](../backend/app/db/seed.py) | Fixture `inventory-v1`, função `seed_inventory(session)` e comando de terminal para carga inicial ou reset explícito. |
+| [models.py](../../backend/app/db/models.py) | `Base`, enum `DeviceStatus` e modelos ORM `GPUModel`/`GPUDevice`, com colunas, relacionamento e restrições. |
+| [session.py](../../backend/app/db/session.py) | `build_engine` e dependência `get_session`. Configura conexão, timeouts e isolamento; inicia transações HTTP com `SET TRANSACTION READ ONLY`. |
+| [seed.py](../../backend/app/db/seed.py) | Fixture `inventory-v1`, função `seed_inventory(session)` e comando de terminal para carga inicial ou reset explícito. |
 
 `gpu_models` armazena fabricante, nome único e memória por dispositivo. `gpu_devices` armazena cada unidade física simulada, identificador único, referência ao modelo, estado, previsão opcional e horário de atualização.
 
@@ -206,7 +198,7 @@ O relacionamento é de um modelo para vários dispositivos: a especificação da
 
 ### `repositories/`: consultas SQL
 
-[repositories/inventory.py](../backend/app/repositories/inventory.py) implementa `InventoryRepository`:
+[repositories/inventory.py](../../backend/app/repositories/inventory.py) implementa `InventoryRepository`:
 
 | Método | Responsabilidade |
 |---|---|
@@ -220,7 +212,7 @@ Os valores são vinculados como parâmetros SQLAlchemy. Um texto recebido como m
 
 ### `services/`: regras e montagem dos resultados
 
-[services/inventory.py](../backend/app/services/inventory.py) implementa `InventoryService`:
+[services/inventory.py](../../backend/app/services/inventory.py) implementa `InventoryService`:
 
 | Método | Responsabilidade |
 |---|---|
@@ -233,7 +225,7 @@ Essa camada pode ser chamada sem HTTP. O script de integração com o modelo já
 
 ### `schemas/`: contratos de entrada e saída
 
-[schemas/inventory.py](../backend/app/schemas/inventory.py) define os modelos Pydantic:
+[schemas/inventory.py](../../backend/app/schemas/inventory.py) define os modelos Pydantic:
 
 | Schema/tipo | Finalidade |
 |---|---|
@@ -261,10 +253,10 @@ Migração altera a estrutura do banco; seed insere os dados iniciais.
 
 | Arquivo | Responsabilidade |
 |---|---|
-| [alembic.ini](../backend/alembic.ini) | Localiza o diretório de migrações e configura o caminho de importação. |
-| [alembic/env.py](../backend/alembic/env.py) | Conecta Alembic às configurações, ao PostgreSQL e ao metadata dos modelos; permite URL específica nos testes e execução offline. |
-| [alembic/script.py.mako](../backend/alembic/script.py.mako) | Template usado ao gerar futuras revisões. |
-| [alembic/versions/0001_inventory.py](../backend/alembic/versions/0001_inventory.py) | Primeira revisão: habilita `vector`, cria as duas tabelas, restrições e índice de chave estrangeira. |
+| [alembic.ini](../../backend/alembic.ini) | Localiza o diretório de migrações e configura o caminho de importação. |
+| [alembic/env.py](../../backend/alembic/env.py) | Conecta Alembic às configurações, ao PostgreSQL e ao metadata dos modelos; permite URL específica nos testes e execução offline. |
+| [alembic/script.py.mako](../../backend/alembic/script.py.mako) | Template usado ao gerar futuras revisões. |
+| [alembic/versions/0001_inventory.py](../../backend/alembic/versions/0001_inventory.py) | Primeira revisão: habilita `vector`, cria as duas tabelas, restrições e índice de chave estrangeira. |
 
 A revisão possui `upgrade()` para criar a estrutura e `downgrade()` para remover as tabelas de inventário. O downgrade conserva a extensão vetorial, que pode vir a ser compartilhada por outras tabelas. Alembic também mantém a tabela de controle `alembic_version`.
 
@@ -274,12 +266,12 @@ Ainda não existem tabelas de documentos, chunks, conversas, telemetria ou avali
 
 | Arquivo | Responsabilidade |
 |---|---|
-| [pyproject.toml](../backend/pyproject.toml) | Identidade do pacote, requisito Python 3.12, dependências de execução, grupos `dev` e `smoke`, build Hatchling e configurações Pytest/Ruff. |
-| [uv.lock](../backend/uv.lock) | Versões e artefatos resolvidos pelo uv para reproduzir o ambiente, incluindo os grupos opcionais. Deve ser atualizado pelo resolvedor. |
-| [requirements.txt](../backend/requirements.txt) | Exportação gerada do conjunto de execução, com versões e hashes, consumida pelo Dockerfile. Não inclui o grupo de smoke ou as ferramentas de teste. |
-| [.python-version](../backend/.python-version) | Indica Python 3.12 às ferramentas de ambiente. |
-| [Dockerfile](../backend/Dockerfile) | Usa imagem Python fixada por digest, instala dependências, copia aplicação/migrações e inicia Uvicorn como usuário sem privilégios de root. |
-| [.dockerignore](../backend/.dockerignore) | Exclui ambientes, caches, testes e `.env` do contexto de construção conforme seus padrões. |
+| [pyproject.toml](../../backend/pyproject.toml) | Identidade do pacote, requisito Python 3.12, dependências de execução, grupos `dev` e `smoke`, build Hatchling e configurações Pytest/Ruff. |
+| [uv.lock](../../backend/uv.lock) | Versões e artefatos resolvidos pelo uv para reproduzir o ambiente, incluindo os grupos opcionais. Deve ser atualizado pelo resolvedor. |
+| [requirements.txt](../../backend/requirements.txt) | Exportação gerada do conjunto de execução, com versões e hashes, consumida pelo Dockerfile. Não inclui o grupo de smoke ou as ferramentas de teste. |
+| [.python-version](../../backend/.python-version) | Indica Python 3.12 às ferramentas de ambiente. |
+| [Dockerfile](../../backend/Dockerfile) | Usa imagem Python fixada por digest, instala dependências, copia aplicação/migrações e inicia Uvicorn como usuário sem privilégios de root. |
+| [.dockerignore](../../backend/.dockerignore) | Exclui ambientes, caches, testes e `.env` do contexto de construção conforme seus padrões. |
 
 As faixas declaradas no `pyproject.toml` expressam compatibilidade aceita; o `uv.lock` registra as versões efetivamente resolvidas. O procedimento de atualização deve regenerar o lock e a exportação de execução e verificar o resultado.
 
@@ -287,11 +279,11 @@ As faixas declaradas no `pyproject.toml` expressam compatibilidade aceita; o `uv
 
 | Arquivo | O que contém |
 |---|---|
-| [tests/conftest.py](../backend/tests/conftest.py) | Fixtures compartilhadas: exige PostgreSQL de teste com nome terminado em `_test`, aplica migrações, prepara dados e desfaz alterações por transação. Injeta a sessão nos testes HTTP de inventário. |
-| [tests/test_inventory.py](../backend/tests/test_inventory.py) | Testes de integração: inventário, aliases, memória, filtros combinados, manutenção, disponibilidade, modelo inexistente, seed, restrições SQL, sessão real somente leitura, pgvector e readiness. |
-| [tests/test_health.py](../backend/tests/test_health.py) | Liveness independente do banco, falha de readiness, IDs de requisição, rota ausente e erros internos sem exposição de detalhes. |
-| [tests/test_validation.py](../backend/tests/test_validation.py) | Rejeição de quantidades e memórias incompatíveis com os contratos tipados. |
-| [scripts/smoke_tool_calling.py](../backend/scripts/smoke_tool_calling.py) | Checagem opcional de compatibilidade Qwen3/Ollama/LlamaIndex e execução do serviço de inventário contra SQL. |
+| [tests/conftest.py](../../backend/tests/conftest.py) | Fixtures compartilhadas: exige PostgreSQL de teste com nome terminado em `_test`, aplica migrações, prepara dados e desfaz alterações por transação. Injeta a sessão nos testes HTTP de inventário. |
+| [tests/test_inventory.py](../../backend/tests/test_inventory.py) | Testes de integração: inventário, aliases, memória, filtros combinados, manutenção, disponibilidade, modelo inexistente, seed, restrições SQL, sessão real somente leitura, pgvector e readiness. |
+| [tests/test_health.py](../../backend/tests/test_health.py) | Liveness independente do banco, falha de readiness, IDs de requisição, rota ausente e erros internos sem exposição de detalhes. |
+| [tests/test_validation.py](../../backend/tests/test_validation.py) | Rejeição de quantidades e memórias incompatíveis com os contratos tipados. |
+| [scripts/smoke_tool_calling.py](../../backend/scripts/smoke_tool_calling.py) | Checagem opcional de compatibilidade Qwen3/Ollama/LlamaIndex e execução do serviço de inventário contra SQL. |
 
 Os 43 testes registrados incluem as combinações geradas por parametrização. Os testes de integração são explicitamente pulados se `TEST_DATABASE_URL` não estiver definido; executar apenas os demais não verifica o PostgreSQL.
 
@@ -380,15 +372,15 @@ Ambientes e caches são excluídos pelo `.gitignore` e podem ser reconstruídos 
 | Arquivo | Para que consultar |
 |---|---|
 | [REPOSITORY_GUIDE.md](REPOSITORY_GUIDE.md) | Este mapa da implementação e dos arquivos. |
-| [REQUIREMENTS.md](REQUIREMENTS.md) | Funcionalidades, prioridades, dados simulados, regras e limites do produto. |
-| [ARCHITECTURE.md](ARCHITECTURE.md) | Arquitetura completa pretendida, componentes, tabelas, contratos e configuração. O documento distingue a D00 implementada dos componentes futuros. |
+| [REQUIREMENTS.md](../REQUIREMENTS.md) | Funcionalidades, prioridades, dados simulados, regras e limites do produto. |
+| [ARCHITECTURE.md](../ARCHITECTURE.md) | Arquitetura implementada, componentes, tabelas e configuração. |
 | [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md) | Entregas D00–D06, datas, checklists e critérios de aceite. |
 | [D01_PLAN.md](D01_PLAN.md) | Contratos, ferramentas, sessões, limites e critérios que orientam a D01; resultados estão no registro de validação. |
-| [EVALUATION.md](EVALUATION.md) | Protocolo experimental, métricas, desenho do dataset e avaliação reduzida. |
-| [UI_GUIDELINES.md](UI_GUIDELINES.md) | Diretrizes Matrix Minimalist para chat D02 e dashboard futuro. |
-| [BENCHMARK.md](BENCHMARK.md) | Template de resultados experimentais; permanece `NOT RUN`. |
-| [D00_VALIDATION.md](D00_VALIDATION.md) | Evidências históricas: versões, comandos, 43 testes, Compose, smoke test e limitações. |
-| [adr/001-architecture.md](adr/001-architecture.md) | Motivos das escolhas arquiteturais e seus custos. |
+| [EVALUATION.md](../EVALUATION.md) | Protocolo experimental, métricas, desenho do dataset e avaliação reduzida. |
+| [UI_GUIDELINES.md](UI_GUIDELINES.md) | Diretrizes Matrix Minimalist para chat e dashboard. |
+| [BENCHMARK.md](../BENCHMARK.md) | Resultados medidos do benchmark reduzido e suas limitações. |
+| [D00_VALIDATION.md](../validation/D00_VALIDATION.md) | Evidências históricas: versões, comandos, 43 testes, Compose, smoke test e limitações. |
+| [adr/001-architecture.md](../adr/001-architecture.md) | Motivos das escolhas arquiteturais e seus custos. |
 | `Desafio_2026.pdf` | Enunciado fornecido para consulta local, excluído pelo `.gitignore`. |
 | `Captura de tela de 2026-11-24 18-56-22.png` | Referência visual da arquitetura, atualmente em `docs/` e excluída pelo padrão de PNGs no `.gitignore`. |
 
@@ -396,32 +388,32 @@ Ambientes e caches são excluídos pelo `.gitignore` e podem ser reconstruídos 
 
 O registro da D00 informa **43 testes aprovados** naquela entrega, lint e formatação aprovados, comparação ORM/migração sem diferenças e execução HTTP do Compose verificada. Também foi validada uma chamada real do Qwen3 pela integração LlamaIndex, com consulta SQL correta. São resultados anteriores documentados; a criação deste guia não repetiu esses testes.
 
-O chat PT/EN, o contexto estruturado entre turnos e a pasta `agent/` integram a D01. A D02 adiciona frontend e telemetria persistida. Permanecem planejados documentos/chunks/embeddings para RAG, dataset/runner completos e dashboard. As pastas `knowledge/` e `evaluation/` serão criadas quando necessárias; a telemetria atual está em arquivos de `api/`, `schemas/` e `services/`.
+O chat PT/EN, o contexto estruturado entre turnos e a pasta `agent/` integram a D01. A D02 adiciona frontend e telemetria persistida. D04 e D05 incluem corpus e RAG opcional, dashboard e avaliação reduzida, descritos nas seções abaixo. A telemetria atual está em arquivos de `api/`, `schemas/` e `services/`.
 
-Para estudar o código, siga esta ordem: `main.py` → `api/inventory.py` → `schemas/inventory.py` → `services/inventory.py` → `repositories/inventory.py` → `db/models.py` e `db/session.py`. Depois leia seed, migração e testes. Para executar, use o README; para interpretar a verificação realizada, use D00_VALIDATION.
+Para estudar o código, siga esta ordem: `main.py` → `api/inventory.py` → `schemas/inventory.py` → `services/inventory.py` → `repositories/inventory.py` → `db/models.py` e `db/session.py`. Depois leia seed, migração e testes. Para executar, use o README; para interpretar a verificação realizada, consulte a [validação D00](../validation/D00_VALIDATION.md).
 
 
 ## 13. Arquivos do chat adicionados na D01
 
 | Arquivo | Função |
 |---|---|
-| [api/chat.py](../backend/app/api/chat.py) | Endpoint POST e obtenção do serviço conversacional. |
-| [schemas/chat.py](../backend/app/schemas/chat.py) | Mensagem/sessão, intenção, proposta de ferramenta, evidências tipadas e resposta final. |
-| [agent/prompts.py](../backend/app/agent/prompts.py) | Prompts versionados de interpretação e chamada de ferramenta. |
-| [agent/workflow.py](../backend/app/agent/workflow.py) | Adapter LlamaIndex/Ollama: interpretação JSON, schema dinâmico limitado aos valores explícitos/contexto e Function Calling. |
-| [agent/validation.py](../backend/app/agent/validation.py) | Reconhecimento conservador de valores, idioma, continuidade, compatibilidade de intenção e ferramenta. |
-| [agent/tools.py](../backend/app/agent/tools.py) | Quatro definições de ferramenta e dispatcher que abre/fecha sessão SQL somente durante a consulta. |
-| [agent/rendering.py](../backend/app/agent/rendering.py) | Templates PT/EN com fatos provenientes dos resultados SQL. |
-| [services/chat.py](../backend/app/services/chat.py) | Coordena modelo/ferramenta, deadline, limite global, evidências e atualização da sessão após sucesso. |
-| [services/sessions.py](../backend/app/services/sessions.py) | Store em memória: UUID, idioma, intenção confirmada, histórico, TTL, capacidade e lock por sessão. |
-| [tests/test_chat.py](../backend/tests/test_chat.py) | Contratos HTTP, isolamento, validação semântica, concorrência, falhas e regressões observadas. |
-| [tests/test_chat_inventory.py](../backend/tests/test_chat_inventory.py) | Reuso do inventário real PostgreSQL no chat, alteração confirmada entre turnos e restauração da fixture de testes. |
-| [scripts/smoke_chat.py](../backend/scripts/smoke_chat.py) | Cenários funcionais reais contra o endpoint, com perguntas sintéticas e verificação das evidências. |
-| [scripts/smoke_chat_dependencies.py](../backend/scripts/smoke_chat_dependencies.py) | Checagens opt-in de modelo ausente, Ollama/banco inacessível e deadline, usando dependências reais. |
-| [compose.ollama.yaml](../compose.ollama.yaml) | Opção de Ollama no mesmo Compose, cache local compartilhado e porta de modelo somente em localhost. |
-| [D01_VALIDATION.md](D01_VALIDATION.md) | Resultados efetivos do aceite e limitações da D01. |
+| [api/chat.py](../../backend/app/api/chat.py) | Endpoint POST e obtenção do serviço conversacional. |
+| [schemas/chat.py](../../backend/app/schemas/chat.py) | Mensagem/sessão, intenção, proposta de ferramenta, evidências tipadas e resposta final. |
+| [agent/prompts.py](../../backend/app/agent/prompts.py) | Prompts versionados de interpretação e chamada de ferramenta. |
+| [agent/workflow.py](../../backend/app/agent/workflow.py) | Adapter LlamaIndex/Ollama: interpretação JSON, schema dinâmico limitado aos valores explícitos/contexto e Function Calling. |
+| [agent/validation.py](../../backend/app/agent/validation.py) | Reconhecimento conservador de valores, idioma, continuidade, compatibilidade de intenção e ferramenta. |
+| [agent/tools.py](../../backend/app/agent/tools.py) | Quatro definições de ferramenta e dispatcher que abre/fecha sessão SQL somente durante a consulta. |
+| [agent/rendering.py](../../backend/app/agent/rendering.py) | Templates PT/EN com fatos provenientes dos resultados SQL. |
+| [services/chat.py](../../backend/app/services/chat.py) | Coordena modelo/ferramenta, deadline, limite global, evidências e atualização da sessão após sucesso. |
+| [services/sessions.py](../../backend/app/services/sessions.py) | Store em memória: UUID, idioma, intenção confirmada, histórico, TTL, capacidade e lock por sessão. |
+| [tests/test_chat.py](../../backend/tests/test_chat.py) | Contratos HTTP, isolamento, validação semântica, concorrência, falhas e regressões observadas. |
+| [tests/test_chat_inventory.py](../../backend/tests/test_chat_inventory.py) | Reuso do inventário real PostgreSQL no chat, alteração confirmada entre turnos e restauração da fixture de testes. |
+| [scripts/smoke_chat.py](../../backend/scripts/smoke_chat.py) | Cenários funcionais reais contra o endpoint, com perguntas sintéticas e verificação das evidências. |
+| [scripts/smoke_chat_dependencies.py](../../backend/scripts/smoke_chat_dependencies.py) | Checagens opt-in de modelo ausente, Ollama/banco inacessível e deadline, usando dependências reais. |
+| [compose.ollama.yaml](../../compose.ollama.yaml) | Opção de Ollama no mesmo Compose, cache local compartilhado e porta de modelo somente em localhost. |
+| [D01_VALIDATION.md](../validation/D01_VALIDATION.md) | Resultados efetivos do aceite e limitações da D01. |
 | [D01_RESUME.md](D01_RESUME.md) | Checkpoint histórico de pausa e retomada. |
-| [adr/002-chat-orchestration.md](adr/002-chat-orchestration.md) | Justificativa do fluxo limitado, schema dinâmico e exposição restrita das ferramentas. |
+| [adr/002-chat-orchestration.md](../adr/002-chat-orchestration.md) | Justificativa do fluxo limitado, schema dinâmico e exposição restrita das ferramentas. |
 
 O `main.py` também passou a registrar a rota de chat, permitir CORS POST, criar/fechar o adapter e tratar erros do chat. Na D01, os IDs de execução eram apenas retornados; a D02 passa a persistir os metadados correspondentes. A memória usa um processo/worker e é perdida no reinício. A D01 não adicionou schema SQL; a D02 adiciona três tabelas de telemetria.
 
@@ -455,7 +447,7 @@ Artefatos sintéticos da D01 em `docs/validation/`: `d01-functional.json` regist
 | `backend/app/services/telemetry.py` | Spans por execução, contadores permitidos, transação SQL isolada, leitura por UUID e log sanitizado em falha. |
 | `backend/app/api/telemetry.py` | `GET /api/v1/telemetry/runs/{run_id}`: 404 ausente, 503 banco indisponível. |
 | `backend/tests/test_telemetry.py` | Totais completos/ausentes, falhas, cancelamento, rejeições, origens, isolamento e durabilidade SQL. |
-| `docs/D02_PLAN.md`, `docs/D02_VALIDATION.md` | Escopo autorizado e verificação efetiva da entrega. |
+| `docs/internal/D02_PLAN.md`, `docs/validation/D02_VALIDATION.md` | Escopo autorizado e verificação efetiva da entrega. |
 | `docs/validation/d02-persistence.json`, `d02-browser.json` | Evidências sintéticas da persistência/reinício e testes reais de navegador; não são benchmarks. |
 
 `db/models.py` contém também os modelos ORM da telemetria. `services/chat.py` mede a execução antes das rejeições de sessão/admissão e registra o resultado em um writer separado; `agent/workflow.py` copia somente os contadores autorizados da resposta real do Ollama. `main.py` cria/fecha os engines e injeta o sink persistente. Os testes anteriores injetam explicitamente um sink nulo, para não gravar telemetria acidentalmente no banco da aplicação.
@@ -464,7 +456,7 @@ O fluxo completo é navegador → proxy → API → modelo/ferramenta → SQL fr
 
 `frontend/node_modules/` contém pacotes instalados, `frontend/dist/` contém o bundle gerado, `frontend/test-results/` contém screenshots/artefatos e `*.tsbuildinfo` é cache do TypeScript. Todos são gerados e ignorados no Git. O cache de navegador Playwright fica fora do código, em `~/.cache/ms-playwright` nesta máquina. Nenhum desses diretórios contém modelos do Ollama; os pesos continuam em `.tools/ollama-models/`.
 
-Fechar/reiniciar a API apaga contexto conversacional, mas preserva os registros PostgreSQL. Fechar a aba normalmente encerra o histórico local, embora restauração de abas dependa do navegador. Se o armazenamento estiver indisponível, a tela avisa. A D03 revisa o fluxo e prepara a demonstração; resultados em D03_VALIDATION.md. A próxima extensão é D04, quando solicitada pelo candidato.
+Fechar/reiniciar a API apaga contexto conversacional, mas preserva os registros PostgreSQL. Fechar a aba normalmente encerra o histórico local, embora restauração de abas dependa do navegador. Se o armazenamento estiver indisponível, a tela avisa. A D03 revisa o fluxo e prepara a demonstração; resultados na [validação D03](../validation/D03_VALIDATION.md). A seção 16 descreve a extensão D04.
 
 
 ## 15. Revisão D03 e apresentação
@@ -479,9 +471,9 @@ O refinamento autorizado mantém os quatro atalhos e o fluxo do chat. `App.tsx` 
 
 | Documento/artefato | Responsabilidade |
 |---|---|
-| `docs/D03_PLAN.md` | Escopo autorizado de revisão, reprodução e demonstração. |
-| `docs/D03_VALIDATION.md` | Comandos efetivos, cobertura, problemas encontrados e limitações. |
-| `docs/DEMO.md` | Roteiro de 3–5 min e checklist FR01–FR07/parte chat de FR11. |
+| `docs/internal/D03_PLAN.md` | Escopo autorizado de revisão, reprodução e demonstração. |
+| `docs/validation/D03_VALIDATION.md` | Comandos efetivos, cobertura, problemas encontrados e limitações. |
+| `docs/internal/DEMO.md` | Roteiro de 3–5 min e checklist FR01–FR07/parte chat de FR11. |
 | `docs/validation/d03-functional.json` | Consultas reais do fluxo principal, com perguntas sintéticas. |
 | `docs/validation/d03-dependencies.json` | Falhas reais exercitadas pelo script existente de dependências. |
 | `docs/validation/d03-live-dependencies.json` | Interrupções/restauração de serviços no Compose isolado, conferidas pela tela. |
@@ -505,4 +497,4 @@ Os relatórios completos, screenshots e scripts auxiliares da verificação fica
 - `backend/app/api/metrics.py` agrega tempos, erros, tokens e ferramentas do PostgreSQL em uma janela de 1 a 720 horas. Cada sessão de leitura vê uma única versão do banco durante a consulta.
 - `backend/app/api/evaluations.py` retorna o resumo empacotado em `backend/app/data/evaluation_summary.json`. Na ausência do arquivo, retorna `not_run`.
 - `evaluation/reduced-v1.json` guarda os casos congelados. `backend/scripts/run_evaluation.py` executa a comparação offline e exporta JSONL, CSV e um resumo JSON.
-- `backend/app/evaluation_scoring.py` calcula os indicadores automáticos. O [relatório](BENCHMARK.md) registra critérios, amostra e limitações.
+- `backend/app/evaluation_scoring.py` calcula os indicadores automáticos. O [relatório](../BENCHMARK.md) registra critérios, amostra e limitações.

@@ -1,6 +1,6 @@
 # Retomada da D01 — checkpoint histórico
 
-**Resolvido em 25/11/2026:** o candidato autorizou a retomada, a variante Instruct foi validada e a D01 foi concluída. Consulte [D01_VALIDATION.md](D01_VALIDATION.md) para o estado atual. O texto abaixo preserva o checkpoint da pausa e não é uma instrução para repetir trabalho concluído.
+**Resolvido em 25/11/2026:** o candidato autorizou a retomada, a variante Instruct foi validada e a D01 foi concluída. Consulte [D01_VALIDATION.md](../validation/D01_VALIDATION.md) para o estado atual. O texto abaixo preserva o checkpoint da pausa e não é uma instrução para repetir trabalho concluído.
 
 **Desenvolvimento pausado por solicitação do candidato em 25/11/2026.** A D00 está concluída. A D01 tem código implementado parcialmente, mas **não passou pelo aceite completo com modelo real**. Retomar somente quando o candidato solicitar.
 
@@ -137,9 +137,9 @@ backend/.venv/bin/ruff format --check backend
 - Verificar os dez cenários reais, incluindo PT/EN, follow-up e isolamento, filtros, modelo desconhecido e ausência de datas futuras.
 - Conferir a execução do chat de dentro do Compose e falhas de banco/provedor/timeout conforme os casos de aceite.
 - Se a variante Instruct passar, alinhar `LLM_MODEL` em Settings, `.env.example`, Compose, README, plano/arquitetura e ADR. Conferir eventual `.env` local, sem imprimir segredos.
-- Finalizar `docs/D01_VALIDATION.md` com comandos/resultados reais, falhas iniciais, versão/digest e limitações.
+- Finalizar `docs/validation/D01_VALIDATION.md` com comandos/resultados reais, falhas iniciais, versão/digest e limitações.
 - Atualizar o guia do repositório para os arquivos novos e o status da arquitetura.
-- Marcar somente os critérios efetivamente aprovados em IMPLEMENTATION_PLAN.md.
+- Marcar somente os critérios efetivamente aprovados no [plano de implementação](IMPLEMENTATION_PLAN.md).
 - Não iniciar D02 nem publicar/commitar sem a autorização aplicável.
 
 ## Serviços na pausa

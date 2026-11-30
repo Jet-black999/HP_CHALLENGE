@@ -9,4 +9,4 @@ Autorizada pelo candidato em 25/11/2026, incluindo refinamento visual inspirado 
 3. Verificar instalação em ambiente isolado: diretório de código sem caches, dependências instaladas dos lockfiles e Compose com banco/volume novos e portas próprias. Imagens e pesos já baixados podem ser reutilizados; declarar essa limitação. Não alterar nem apagar o inventário original.
 4. Preparar README, checklist FR01–FR07/parte chat de FR11 e roteiro de demonstração de 3–5 minutos, com comandos/resultados efetivamente verificados.
 
-RAG, dashboard e benchmarks comparativos não fazem parte desta entrega. Não realizar commit, push, publicação ou contato com recrutamento. Resultados e limites serão registrados em `D03_VALIDATION.md`; fechar apenas itens verificados.
+RAG, dashboard e benchmarks comparativos não fazem parte desta entrega. Não realizar commit, push, publicação ou contato com recrutamento. Resultados e limites serão registrados na [validação D03](../validation/D03_VALIDATION.md); fechar apenas itens verificados.

@@ -1,7 +1,7 @@
-# Next extension — D05, when requested
+# Start here
 
-Read AGENTS.md, docs/IMPLEMENTATION_PLAN.md, docs/EVALUATION.md and docs/D04_VALIDATION.md. D00–D03 form the verified SQL-backed MVP. D04 adds opt-in technical RAG with BGE-M3 and an eight-chunk curated corpus. The inputs, source IDs and vector settings are recorded in docs/validation/d04-corpus.json. The recorded D04 outcomes cover functional and regression checks.
+Read [AGENTS.md](AGENTS.md) and the [implementation plan](docs/internal/IMPLEMENTATION_PLAN.md). The [release rehearsal](docs/validation/D06_VALIDATION.md) verifies the default SQL-backed chat and dashboard with a fresh database and a local Ollama model.
 
-When authorized, implement the D05 evaluation runner, scored dataset and dashboard as described in the plan. Validate the expected inventory facts and technical citations independently. Freeze the corpus and development choices before judging held-out cases. Keep comparative baselines in the offline runner, and report only measured data with applicable denominators and explicitly missing cases.
+D04 adds opt-in technical retrieval. Corpus checksums and source IDs are in the [corpus record](docs/validation/d04-corpus.json). D05 includes an offline runner and a measured reduced inventory benchmark. See the [benchmark](docs/BENCHMARK.md) and [evaluation methodology](docs/EVALUATION.md) for measured results and the remaining technical evaluation.
 
-Continue to use fresh SQL for inventory. Preserve the opt-in release flag, reproducible demo commands and existing frontend. Commit, push and publication require authorization.
+Make requested changes in the current delivery only. The [post-delivery plan](docs/internal/POST_DELIVERY_PLAN.md) records the next maintenance-filter and response-scoring improvements. Keep inventory evidence in SQL, baseline modes in the offline runner, and preserve reproducible commands. Commit, push and publication require authorization.

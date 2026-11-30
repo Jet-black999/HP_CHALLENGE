@@ -5,7 +5,7 @@
 Goal: measure system reliability and retrieval, not claim model training or general intelligence. Hypothesis: fresh structured evidence improves inventory factual accuracy over a bare LLM/static prompt; technical retrieval improves evidence coverage for technical and mixed questions.
 
 ## Delivery scope and reduced protocol
-The Thursday 26 November MVP requires functional acceptance checks and basic telemetry. Full comparative evaluation is D05 in IMPLEMENTATION_PLAN.md. Keep acceptance tests distinct from held-out results.
+The Thursday 26 November MVP requires functional acceptance checks and basic telemetry. Full comparative evaluation is D05 in the [implementation plan](internal/IMPLEMENTATION_PLAN.md). Keep acceptance tests distinct from held-out results.
 
 If full evaluation cannot be completed, select a fixed subset before examining results: 10 holdout cases, two each from inventory, availability/counts, filters/comparisons, conversation and unknown/ambiguity. Preserve group/session isolation and include PT/EN. Record exact IDs, versions, rationale and expected outcomes before execution; review expected facts against the frozen fixture independently of generated answers. Never move development cases into holdout to fill quotas. If that subset cannot be prepared, disclose actual coverage rather than claiming this protocol ran.
 

@@ -1,6 +1,6 @@
 # Plano de melhorias após a entrega
 
-As duas melhorias partiram do [benchmark reduzido](BENCHMARK.pt-BR.md). A revisão da entrega valida o fluxo de inventário, a instalação e a documentação. As mudanças abaixo entram em uma revisão posterior, com testes próprios.
+As duas melhorias partiram do [benchmark reduzido](../BENCHMARK.pt-BR.md). A revisão da entrega valida o fluxo de inventário, a instalação e a documentação. As mudanças abaixo entram em uma revisão posterior, com testes próprios.
 
 ## Filtros explícitos de estado no chat
 

@@ -24,7 +24,7 @@ flowchart TD
 ```
 
 ## Implementation status
-D00 inventory, D01 conversational backend, D02 chat/telemetry and D03 MVP revision are implemented at the workspace root. Commands, results and limitations are recorded in [D00_VALIDATION.md](D00_VALIDATION.md), [D01_VALIDATION.md](D01_VALIDATION.md), [D02_VALIDATION.md](D02_VALIDATION.md) and [D03_VALIDATION.md](D03_VALIDATION.md). The optional D04 extension adds technical retrieval. D05 adds the dashboard and a reduced, offline inventory comparison.
+D00 inventory, D01 conversational backend, D02 chat/telemetry and D03 MVP revision are implemented at the workspace root. Commands, results and limitations are recorded in [D00_VALIDATION.md](validation/D00_VALIDATION.md), [D01_VALIDATION.md](validation/D01_VALIDATION.md), [D02_VALIDATION.md](validation/D02_VALIDATION.md) and [D03_VALIDATION.md](validation/D03_VALIDATION.md). The optional D04 extension adds technical retrieval. D05 adds the dashboard and a reduced, offline inventory comparison.
 
 ## Repository layout
 ```
@@ -49,23 +49,9 @@ The application stores inventory, chat telemetry and the D04 technical corpus. C
 - `chat_runs(run_id UUID PK, session_id NULL, origin, model, started_at TIMESTAMPTZ, duration_ms, status, outcome NULL, error_code NULL, input_tokens NULL, output_tokens NULL)`.
 - `tool_calls` and `llm_calls`: `id PK, run_id FK, sequence, name, duration_ms, status, arguments JSONB NULL, evidence_ids JSONB`, plus nullable `prompt_eval_count`, `eval_count`, `load_duration_ms`, `prompt_eval_duration_ms`, `eval_duration_ms`. Tool rows use validated arguments/device IDs; model rows use interpretation/selection/correction stages and counters. No raw prompts or conversation text.
 
-## Initial HTTP API
-| Method | Path | Contract |
-|---|---|---|
-| GET | /health | Liveness (process); no dependencies. |
-| GET | /ready | DB readiness; model readiness separately in response or stage-specific check. HTTP 503 if required component unavailable. |
-| GET | /api/v1/gpus/models | Model specifications and counts. |
-| GET | /api/v1/gpus/devices | Optional model/min_memory_gb/status filters; list stable identifiers. |
-| GET | /api/v1/gpus/summary | Counts by state/model, per-unit VRAM and timestamp. |
-| GET | /api/v1/gpus/availability | Positive quantity plus optional model/min_memory_gb; total, available, can_allocate and eligible identifiers. Implemented in D00. |
-| POST | /api/v1/chat | `{message, session_id?}` -> `{answer, session_id, run_id, evidence[], status}`. Non-streaming MVP; bounded input/history, typed evidence. |
-| GET | /api/v1/telemetry/runs/{run_id} | D02 persisted metadata, 404 missing / 503 unavailable. |
-| GET | /api/v1/metrics/overview | Interactive PostgreSQL aggregates with sample size, period and nullable token counts. |
-| GET | /api/v1/evaluations/latest | Versioned benchmark aggregates by experiment, or an explicit not-run state. |
+## HTTP API
 
-Response/error contracts: Pydantic schemas, JSON; 422 malformed inputs, 503 dependency unavailable, 504 timeout, generic 500 with request ID; normal conversational clarification/unknown inventory is not a server error. CORS explicit local origins only, bind localhost by default. Never expose DB credentials or raw error internals.
-
-D00 response contracts: all inventory responses include `simulated: true` and timezone-aware `queried_at` (query time). Devices additionally expose `updated_at` and nullable `available_from`. Unknown model -> 404 `unknown_model`; known model with no matches -> 200 with zero counts. Inventory transactions are read-only with repeatable-read isolation; telemetry writes are separate. Errors use `{error: {code, message, request_id}}` and `X-Request-ID`; parameter errors -> 422, DB errors -> 503, unexpected errors -> sanitized 500. OpenAPI and README describe implemented responses.
+FastAPI exposes health, inventory, chat, telemetry and evaluation routes. Pydantic validates the HTTP contracts. Inventory queries run in read-only transactions with repeatable-read isolation. Telemetry writes use separate transactions. Both local Compose files keep published ports on localhost, and the API uses explicit CORS origins. See the [HTTP API reference](API.md) for routes, evidence and error semantics.
 
 ## Agent tools (typed, read-only)
 - `list_gpu_models()` -> canonical models, total per model, memory.
@@ -80,7 +66,7 @@ Tool selection through LlamaIndex FunctionAgent or a minimal bounded LlamaIndex 
 D04 embeds compact bilingual Markdown sections covering the five simulated GPU models, inference memory and fine-tuning. It records their source and revision, verifies embedding dimensions and ranks with exact cosine distance. A topic and the applicable GPU models limit the retrieved scope. The score ranks passages. The model and backend check whether the retrieved passage supports the question. See the implemented D04 flow below.
 
 ## Deployment and configuration
-Compose PostgreSQL pgvector image pinned to tested compatible tag, backend and static React frontend (localhost8080; Nginx proxy to API8000). Ollama on host by default for GPU portability; configurable `OLLAMA_BASE_URL` reachable from backend container (document Linux host-gateway and host binding/firewall; do not expose to public network). Alternative run backend on host and use localhost. The optional `compose.ollama.yaml` deployment has been built for local verification; it uses internal service DNS and a local model cache. `DATABASE_URL`, `OLLAMA_BASE_URL`, `LLM_MODEL=qwen3:4b-instruct-2507-q4_K_M`, `EMBEDDING_MODEL=bge-m3`, `RAG_ENABLED=false` initially, `RAG_TOP_K=5`, `MAX_TOOL_CALLS=6`, `CHAT_TIMEOUT_SECONDS=120`, explicit CORS. Keep secrets out of git. Start with concurrency 1 for inference/evaluation to prevent VRAM pressure; document cold/warm behavior.
+Compose PostgreSQL pgvector image pinned to tested compatible tag, backend and static React frontend (localhost8080; Nginx proxy to API8000). The Quick Start adds `compose.ollama.yaml` for Ollama on the Compose network with a local model cache. The base Compose file can use a reachable host Ollama through `OLLAMA_CONTAINER_BASE_URL`. Running the API on the host uses `OLLAMA_BASE_URL` instead. `DATABASE_URL`, `OLLAMA_BASE_URL`, `LLM_MODEL=qwen3:4b-instruct-2507-q4_K_M`, `EMBEDDING_MODEL=bge-m3`, `RAG_ENABLED=false` initially, `RAG_TOP_K=5`, `MAX_TOOL_CALLS=6`, `CHAT_TIMEOUT_SECONDS=120`, explicit CORS. Keep secrets out of git. Start with concurrency 1 for inference/evaluation to prevent VRAM pressure; document cold/warm behavior.
 
 ## Official references
 - https://developers.llamaindex.ai/python/framework/understanding/agent/
@@ -99,7 +85,7 @@ One process stores at most 100 sessions with a 30-minute idle TTL, 10 turn pairs
 
 Response states: `answered`, `needs_clarification`, `no_data`, `unsupported`. An unknown model is a typed SQL lookup outcome and conversational HTTP 200 `no_data`, while the existing inventory HTTP routes retain their 404. Missing/expired sessions use 409; malformed requests use 422; provider/database errors use 503; deadlines use 504. Errors carry request IDs and available session/run IDs.
 
-The constrained tool exposure and field candidates are safety/consistency controls, not proof of general natural-language understanding or an unrestricted tool-selection benchmark. See [ADR 002](adr/002-chat-orchestration.md) for tradeoffs and [D01_PLAN.md](D01_PLAN.md) for the implementation contract.
+The constrained tool exposure and field candidates are safety/consistency controls, not proof of general natural-language understanding or an unrestricted tool-selection benchmark. See [ADR 002](adr/002-chat-orchestration.md) for tradeoffs and [D01_PLAN.md](internal/D01_PLAN.md) for the implementation contract.
 
 
 ## Implemented D02 browser and telemetry flow
@@ -110,7 +96,7 @@ The React client uses same-origin `/api/v1/chat` through Vite5173 (development) 
 
 A separate SQLTelemetry engine/transaction persists the run and its children atomically. Connection timeout is 3 seconds and each telemetry statement has a 1-second limit. Failure emits a sanitized run-ID warning without masking the answer/error. Ordinary async cancellation records cancelled spans on unwinding; process termination/repeated cancellation can prevent flush. Run totals require all corresponding model counters; no calls yields zero. Rejected requests that reached the validated service are traced; request-body validation failures occur before it and have no run.
 
-`GET /api/v1/telemetry/runs/{run_id}` exposes typed metadata that omits conversation text and session identifiers. Nginx uses a resolver from its container's `/etc/resolv.conf` and a five-second DNS cache, so API address changes do not require restarting the frontend. Proxy/client read deadlines are 150 seconds; the configured chat deadline stays 120. See [D02 plan](D02_PLAN.md) for scope and [D02 verification](D02_VALIDATION.md) for actual evidence.
+`GET /api/v1/telemetry/runs/{run_id}` exposes typed metadata that omits conversation text and session identifiers. Nginx uses a resolver from its container's `/etc/resolv.conf` and a five-second DNS cache, so API address changes do not require restarting the frontend. Proxy/client read deadlines are 150 seconds; the configured chat deadline stays 120. See [D02 plan](internal/D02_PLAN.md) for scope and [D02 verification](validation/D02_VALIDATION.md) for actual evidence.
 
 D02 frontend file layout is intentionally flat (`App.tsx`, `Evidence.tsx`, `api.ts`, `storage.ts`, `types.ts`, `style.css`); D05 adds `Dashboard.tsx` to that layout. Telemetry remains in `services/telemetry.py`, `schemas/telemetry.py`, `api/telemetry.py` and `db/models.py`, without an extra package.
 
@@ -119,9 +105,9 @@ Proxy configuration references: [Vite server.proxy](https://vite.dev/config/serv
 
 ## D03 reliability and presentation refinements
 
-The candidate requested a CLI-inspired presentation, following Hack Brasil's restrained monochrome/monospaced direction. Four inventory shortcuts and chat behavior remain; decorative slogans, repeated badges and exposed implementation labels were removed. See [UI guidelines](UI_GUIDELINES.md) and [demo guide](DEMO.en.md). Runtime guards reject malformed nested device evidence, and error identifiers remain expandable.
+The candidate requested a CLI-inspired presentation, following Hack Brasil's restrained monochrome/monospaced direction. Four inventory shortcuts and chat behavior remain; decorative slogans, repeated badges and exposed implementation labels were removed. See the [UI guidelines](internal/UI_GUIDELINES.md). Runtime guards reject malformed nested device evidence, and error identifiers remain expandable.
 
-SQLAlchemy pool checkout and libpq connection establishment are limited to three seconds. Client-side TCP keepalives use idle2s/interval1s/count2 and `tcp_user_timeout=3000ms` to detect lost established connections on supported systems. The API Compose service also uses resolver options `timeout:1`, `attempts:1`, `ndots:0`; connection timeout alone does not adequately bound missing-service DNS lookups in the tested rootless network. These network controls complement, rather than replace, the PostgreSQL statement timeout. Verified behavior and limits are recorded in D03_VALIDATION.md.
+SQLAlchemy pool checkout and libpq connection establishment are limited to three seconds. Client-side TCP keepalives use idle2s/interval1s/count2 and `tcp_user_timeout=3000ms` to detect lost established connections on supported systems. The API Compose service also uses resolver options `timeout:1`, `attempts:1`, `ndots:0`; connection timeout alone does not adequately bound missing-service DNS lookups in the tested rootless network. These network controls complement, rather than replace, the PostgreSQL statement timeout. Verified behavior and limits are recorded in the [D03 validation](validation/D03_VALIDATION.md).
 
 Ollama Compose now permits a configurable host port/cache path for isolated reproduction, keeping internal service DNS unchanged. D03 validates a new code/dependency environment and database volume while explicitly reusing existing image/weight caches. It does not claim a fresh operating system or a completed comparative benchmark.
 

@@ -6,7 +6,7 @@ A demonstração usa o inventário simulado e as consultas SQL disponíveis na c
 
 ## Preparação
 
-1. Siga o [início rápido](../README.pt-BR.md#início-rápido) com os dois arquivos Compose. Aguarde a migração e o seed.
+1. Siga o [início rápido](../../README.pt-BR.md#início-rápido) com os dois arquivos Compose. Aguarde a migração e o seed.
 2. Confira `/ready` e o modelo instalado no serviço Ollama. O primeiro pedido pode demorar mais enquanto o modelo carrega.
 3. Abra [localhost:8080](http://localhost:8080) e selecione **New conversation** caso haja histórico. Mantenha o [Swagger](http://localhost:8000/docs) e o README disponíveis em outras abas.
 4. Se aquecer o modelo antes da apresentação, inicie uma conversa nova e informe que o modelo já estava carregado ao medir uma resposta.
@@ -52,4 +52,4 @@ Aguarde **Running query** se a inferência estiver em andamento. Se uma dependê
 - **Onde está o modelo?** Ele interpreta as perguntas e faz Function Calling pelo adaptador LlamaIndex/Ollama. O backend valida as propostas e renderiza as quantidades do SQL.
 - **Qual é o papel do RAG?** A extensão D04 usa notas bilíngues com fontes públicas e recuperação pelo pgvector. Perguntas mistas combinam texto técnico com disponibilidade atual do SQL.
 - **O que ocorre no reinício?** O contexto da API fica em memória. Os metadados do PostgreSQL persistem e o chat precisa de uma sessão nova.
-- **O que foi medido?** Os testes funcionais validam os fluxos executados. O benchmark cobre 10 casos de inventário em quatro modos com uma rubrica fixa. O [relatório](BENCHMARK.pt-BR.md) descreve a amostra e as limitações.
+- **O que foi medido?** Os testes funcionais validam os fluxos executados. O benchmark cobre 10 casos de inventário em quatro modos com uma rubrica fixa. O [relatório](../BENCHMARK.pt-BR.md) descreve a amostra e as limitações.
