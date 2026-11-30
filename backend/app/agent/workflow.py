@@ -192,4 +192,4 @@ class OllamaAdapter:
         ) from exc
 
     async def close(self) -> None:
-        await self.llm.async_client._client.aclose()
+        await self.llm.async_client.close()

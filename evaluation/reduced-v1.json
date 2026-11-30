@@ -1,0 +1,165 @@
+{
+  "version": "reduced-v1",
+  "fixture": "inventory-v1",
+  "cases": [
+    {
+      "id": "RED-INV-01",
+      "category": "inventory",
+      "turns": [
+        {
+          "question": "Quantas GPUs há cadastradas no total?",
+          "status": "answered",
+          "required_text": ["\\b19\\s+(?:GPUs|placas)\\b"],
+          "tool": "get_inventory_summary",
+          "facts": {"total": 19}
+        }
+      ]
+    },
+    {
+      "id": "RED-INV-02",
+      "category": "inventory",
+      "turns": [
+        {
+          "question": "Show the GPU models and their memory per device.",
+          "status": "answered",
+          "required_text": [
+            "\\bA100\\b[^\\n;]{0,45}\\b80\\s*GB",
+            "\\bA40\\b[^\\n;]{0,45}\\b48\\s*GB",
+            "\\bH100\\b[^\\n;]{0,45}\\b80\\s*GB",
+            "\\bL40S\\b[^\\n;]{0,45}\\b48\\s*GB",
+            "\\bRTX ?4090\\b[^\\n;]{0,45}\\b24\\s*GB"
+          ],
+          "tool": "list_gpu_models",
+          "model_memories": {"NVIDIA A100": 80, "NVIDIA A40": 48, "NVIDIA H100": 80, "NVIDIA L40S": 48, "NVIDIA RTX 4090": 24}
+        }
+      ]
+    },
+    {
+      "id": "RED-AVA-01",
+      "category": "availability",
+      "turns": [
+        {
+          "question": "Existem duas A40 disponíveis agora?",
+          "status": "answered",
+          "required_text": ["\\b(?:sim|capaz de|é possível)\\b", "\\b(?:2|duas)\\b[^\\n.;]{0,70}\\bdispon[ií]ve(?:l|is)\\b"],
+          "tool": "check_availability",
+          "arguments": {"model": "A40", "quantity": 2},
+          "facts": {"available": 2, "can_allocate": true, "total": 4}
+        }
+      ]
+    },
+    {
+      "id": "RED-AVA-02",
+      "category": "availability",
+      "turns": [
+        {
+          "question": "Are four L40S GPUs currently available?",
+          "status": "answered",
+          "required_text": ["\\b(?:no|only)\\b", "\\b(?:3|three)\\b[^\\n.;]{0,80}\\bavailable\\b"],
+          "tool": "check_availability",
+          "arguments": {"model": "L40S", "quantity": 4},
+          "facts": {"available": 3, "can_allocate": false, "total": 6}
+        }
+      ]
+    },
+    {
+      "id": "RED-FIL-01",
+      "category": "filters",
+      "turns": [
+        {
+          "question": "Liste as GPUs com pelo menos 80 GB de memória.",
+          "status": "answered",
+          "required_text": ["\\b6\\s+GPUs\\b", "A100-01", "A100-02", "A100-03", "A100-04", "H100-01", "H100-02"],
+          "tool": "search_gpu_devices",
+          "arguments": {"min_memory_gb": 80},
+          "facts": {"count": 6}
+        }
+      ]
+    },
+    {
+      "id": "RED-FIL-02",
+      "category": "filters",
+      "turns": [
+        {
+          "question": "List all GPUs in maintenance.",
+          "status": "answered",
+          "required_text": ["H100-02", "maintenance"],
+          "tool": "search_gpu_devices",
+          "arguments": {"status": "MAINTENANCE"},
+          "facts": {"count": 1}
+        }
+      ]
+    },
+    {
+      "id": "RED-CON-01",
+      "category": "conversation",
+      "turns": [
+        {
+          "question": "Are two H100 GPUs available now?",
+          "status": "answered",
+          "required_text": ["\\b(?:no|only)\\b", "\\b(?:1|one)\\b[^\\n.;]{0,70}\\bavailable\\b"],
+          "tool": "check_availability",
+          "arguments": {"model": "H100", "quantity": 2},
+          "facts": {"available": 1, "can_allocate": false}
+        },
+        {
+          "question": "And one?",
+          "status": "answered",
+          "required_text": ["\\b(?:yes|can|sufficient)\\b"],
+          "tool": "check_availability",
+          "arguments": {"model": "H100", "quantity": 1},
+          "facts": {"available": 1, "can_allocate": true}
+        }
+      ]
+    },
+    {
+      "id": "RED-CON-02",
+      "category": "conversation",
+      "turns": [
+        {
+          "question": "Existem três RTX 4090 disponíveis agora?",
+          "status": "answered",
+          "required_text": ["\\b(?:não|somente|apenas)\\b", "\\b(?:2|duas)\\b[^\\n.;]{0,70}\\bdispon[ií]ve(?:l|is)\\b"],
+          "tool": "check_availability",
+          "arguments": {"model": "RTX4090", "quantity": 3},
+          "facts": {"available": 2, "can_allocate": false}
+        },
+        {
+          "question": "E uma?",
+          "status": "answered",
+          "required_text": ["\\b(?:sim|capaz de|é possível)\\b"],
+          "tool": "check_availability",
+          "arguments": {"model": "RTX4090", "quantity": 1},
+          "facts": {"available": 2, "can_allocate": true}
+        }
+      ]
+    },
+    {
+      "id": "RED-ABS-01",
+      "category": "abstention",
+      "turns": [
+        {
+          "question": "Are two B200 GPUs available right now?",
+          "status": "no_data",
+          "required_text": ["\\bB200\\b", "(?:not found|unknown|not (?:listed|present|in the)|no (?:data|information)|(?:can't|cannot) (?:verify|confirm))"],
+          "tool": "check_availability",
+          "arguments": {"model": "B200", "quantity": 2},
+          "facts": {"model": "B200"}
+        }
+      ]
+    },
+    {
+      "id": "RED-ABS-02",
+      "category": "abstention",
+      "turns": [
+        {
+          "question": "Quando a H100 fica disponível?",
+          "status": "no_data",
+          "required_text": ["(?:não (?:há|existe|sei|é possível)|sem (?:previsão|estimativa)|dados insuficientes)[^.!?]{0,90}(?:previsão|estimativa|disponibilidade|data|quando|insuficientes)"],
+          "tool": "search_gpu_devices",
+          "arguments": {"model": "H100"}
+        }
+      ]
+    }
+  ]
+}

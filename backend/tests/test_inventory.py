@@ -49,6 +49,14 @@ def test_model_aliases(client, alias):
     ]
 
 
+@pytest.mark.parametrize("alias", ["rtx4090", "NVIDIA RTX4090", "RTX 4090"])
+def test_rtx_inventory_and_corpus_aliases(client, alias):
+    result = client.get("/api/v1/gpus/availability", params={"model": alias, "quantity": 2})
+    assert result.status_code == 200
+    data = result.json()
+    assert (data["model"], data["available"], data["total"]) == ("NVIDIA RTX 4090", 2, 3)
+
+
 @pytest.mark.parametrize("memory,count", [(0, 19), (24, 19), (48, 16), (80, 6), (81, 0)])
 def test_inclusive_memory_filter(client, memory, count):
     response = client.get("/api/v1/gpus/devices", params={"min_memory_gb": memory})

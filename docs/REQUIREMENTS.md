@@ -1,5 +1,7 @@
 # Requirements
 
+[Leia em português](REQUIREMENTS.pt-BR.md)
+
 Source: HP ML/AI internship challenge provided by the candidate (two pages). It requires a conversational assistant that consults simulated GPU data, avoids invented infrastructure facts, and a public GitHub repository with source code and execution/decision documentation. Frontend encouraged, local model permitted, model quality not itself the focus. The following additional features are candidate-selected, not HP requirements.
 
 ## Inventory fixture

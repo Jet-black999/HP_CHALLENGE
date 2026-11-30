@@ -13,7 +13,9 @@ from starlette.exceptions import HTTPException
 from app.agent.tools import InventoryToolExecutor
 from app.agent.workflow import OllamaAdapter
 from app.api.chat import router as chat_router
+from app.api.evaluations import router as evaluations_router
 from app.api.inventory import router
+from app.api.metrics import router as metrics_router
 from app.api.telemetry import router as telemetry_router
 from app.core.config import Settings
 from app.core.errors import ChatError, UnknownModelError
@@ -157,6 +159,8 @@ def create_app(
     app.include_router(router)
     app.include_router(chat_router)
     app.include_router(telemetry_router)
+    app.include_router(metrics_router)
+    app.include_router(evaluations_router)
     return app
 
 

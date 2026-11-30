@@ -79,20 +79,25 @@ D04 verified locally on 28 Nov 2026. Seven notes and eight chunks indexed, 101 b
 ## D05 — dashboard and comparative evaluation
 
 - [ ] Complete versioned 50-case dataset (20 development / 30 holdout); review expected facts independently of implementation output.
-- [ ] Build runner, scoring tests and JSONL/CSV/summary export, isolated from interactive telemetry.
+- [x] Build runner, scoring tests and JSONL/CSV/summary export, isolated from interactive telemetry.
 - [ ] Freeze generation/configuration and applicable fixture/corpus before final runs. Execute EXP-01–EXP-04 on comparable subsets; use reduced protocol from EVALUATION.md if necessary.
-- [ ] Add inventory dashboard and actual operational/benchmark panels with periods, sample sizes and not-run states.
-- [ ] Populate BENCHMARK.md from real artifacts, including failures, unexecuted cases and limitations.
+- [x] Add inventory dashboard and actual operational/benchmark panels with periods, sample sizes and not-run states.
+- [x] Record the reduced inventory benchmark in BENCHMARK.md with real artifacts and limitations.
+
+The reduced inventory comparison ran on 29 Nov 2026 across four modes, ten cases and twelve turns. Full dataset preparation, independent review and technical holdout remain open. See [BENCHMARK.md](BENCHMARK.md).
 
 Acceptance: dashboard values trace to API/persisted results. Metrics use documented denominators and final rendered answers. Holdout results do not tune the submitted configuration. Incomplete comparisons are labeled partial; never invent missing results.
 
 ## D06 — final delivery
 
-- [ ] Address candidate feedback and regressions; verify setup, relevant tests and build for final reviewed revision.
-- [ ] Check public repository contents, code, README, decisions, limitations and reproducible commands; exclude private challenge material and secrets from publication.
+- [x] Validate the local release candidate with a fresh database, the exact challenge examples and relevant tests.
+- [x] Review candidate documentation and provide bilingual setup, architecture, requirements, demo and evaluation material.
+- [ ] Verify anonymous GitHub access and confirm the published commit and release contents.
 - [ ] Candidate reviews publication/submission before reported 30 Nov deadline. Confirm actual cutoff/channel from recruitment communications; do not infer them from the PDF.
 
 Acceptance: reviewed final artifact and working public GitHub URL, with candidate prepared to explain the solution. Publication/submission requires user authorization; no automatic contact with recruitment.
+
+Local rehearsal and remaining publication checks are recorded in [D06 validation](D06_VALIDATION.md). Maintenance routing and equivalent-answer scoring are tracked in the [future improvements plan](POST_DELIVERY_PLAN.md).
 
 ## Completion and contingency
 

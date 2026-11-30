@@ -1,3 +1,4 @@
+import re
 from datetime import datetime
 
 from sqlalchemy import func, select
@@ -17,6 +18,7 @@ class InventoryRepository:
 
     def resolve_model(self, alias: str) -> GPUModel:
         normalized = " ".join(alias.split()).lower()
+        normalized = re.sub(r"\brtx(?=\d)", "rtx ", normalized)
         model = self.session.scalar(
             select(GPUModel).where(
                 func.lower(GPUModel.model).in_([normalized, f"nvidia {normalized}"])

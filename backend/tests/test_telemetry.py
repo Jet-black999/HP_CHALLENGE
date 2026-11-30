@@ -185,6 +185,7 @@ def test_trace_http_lookup_and_public_origin_rejection():
         response = client.post("/api/v1/chat", json={"message": "Existem duas A100?"})
         trace = client.get(f"/api/v1/telemetry/runs/{response.json()['run_id']}")
         assert trace.status_code == 200
+        assert "session_id" not in trace.json()
         assert trace.json()["origin"] == "interactive"
         assert client.get(f"/api/v1/telemetry/runs/{uuid4()}").status_code == 404
         assert client.get("/api/v1/telemetry/runs/invalid").status_code == 422

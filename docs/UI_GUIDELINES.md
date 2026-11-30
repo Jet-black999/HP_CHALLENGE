@@ -25,4 +25,4 @@ Use semantic labels, visible keyboard focus and a skip-to-message link. Check 32
 
 ## Scope
 
-D03 retains the minimal chat. Recharts/dashboard, RAG and experiment panels are future deliveries. Any future metric must come from actual data, with sample sizes, periods and missing values. Do not add decorative telemetry, simulated performance values or inactive navigation.
+The header links to Assistant and Dashboard. The dashboard follows the same typography and color palette. It uses one tool-frequency chart with a readable count list, compact cards and scrollable tables. Report the selected period and token coverage. Empty windows, unavailable data and unrun evaluations have explicit states. Keep offline results matched to the published run and dataset.

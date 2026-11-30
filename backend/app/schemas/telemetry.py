@@ -21,9 +21,8 @@ class CallRecord(BaseModel):
     eval_duration_ms: float | None = None
 
 
-class RunRecord(BaseModel):
+class PublicRunRecord(BaseModel):
     run_id: UUID = Field(default_factory=uuid4)
-    session_id: UUID | None = None
     origin: Literal["interactive", "evaluation"] = "interactive"
     model: str
     started_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
@@ -36,3 +35,7 @@ class RunRecord(BaseModel):
     output_tokens: int | None = None
     tool_calls: list[CallRecord] = Field(default_factory=list)
     llm_calls: list[CallRecord] = Field(default_factory=list)
+
+
+class RunRecord(PublicRunRecord):
+    session_id: UUID | None = None

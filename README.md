@@ -1,5 +1,7 @@
 # GPU Assistant
 
+[Leia em português](README.pt-BR.md)
+
 A conversational interface to a **simulated GPU inventory**, built for the HP ML/AI internship challenge. Ask about models, memory and availability in Portuguese or English. Answers use fresh SQL evidence through validated, read-only tools and a local Ollama model.
 
 The fixture contains **5 models and 19 devices**: 10 available, 8 in use and 1 in maintenance. These states are simulation choices, not measurements of physical hardware. There are no reservations or predicted release times.
@@ -53,7 +55,7 @@ Ingestion validates the 1024-dimensional embeddings and records the installed mo
 
 | Question/action | Expected initial-fixture behavior |
 |---|---|
-| Explore inventory | Five models with per-device VRAM and counts |
+| `Quais GPUs existem na infraestrutura?` | Five models with per-device VRAM and counts |
 | `Existem duas A100 disponíveis?` | Yes: two free, four total |
 | `E três?` in the same conversation | No: still two free; requested quantity three |
 | Filter by memory | Sixteen devices with at least 48 GB **per device** |
@@ -61,7 +63,13 @@ Ingestion validates the 1024-dimensional embeddings and records the installed mo
 | `Existem duas B100 disponíveis?` | Model absent, without inventing stock |
 | `Reserve duas A100` | Unsupported; no mutation or booking |
 
-[Demo guide](docs/DEMO.md) provides a 3–5 minute presentation and a requirements checklist. These examples and functional checks are not a held-out benchmark.
+[Demo guide](docs/DEMO.en.md) provides a 3–5 minute presentation and a requirements checklist. These examples and functional checks are not a held-out benchmark.
+
+## Dashboard and evaluation
+
+Open **Dashboard** in the header to inspect recorded chat requests, errors, backend processing time, token reporting, tool calls and the current simulated inventory. Select a period or refresh the data. The conversation stays in the same tab when you switch views.
+
+The **Offline evaluation** section reads the latest published benchmark summary. The runner compares four modes on the same frozen inventory cases and writes detailed results outside the live chat database. See the [benchmark report](docs/BENCHMARK.md) for results, reproduction commands and scoring limits.
 
 ## How it works
 
@@ -83,7 +91,7 @@ The model proposes structured intent and a tool call. Backend checks restrict fi
 
 One interaction executes at most one current inventory tool, with up to three model calls including one correction. The local model is `qwen3:4b-instruct-2507-q4_K_M`, configurable through `LLM_MODEL`. Generation is bounded to 256 tokens per call and the chat deadline is 120 seconds. The client/proxy allow 150 seconds. Inference admission is one request at a time.
 
-PostgreSQL is the source of inventory facts. The optional D04 extension uses pgvector for technical notes. Dashboard and comparative evaluation remain future deliveries. [ADR 001](docs/adr/001-architecture.md) and [ADR 002](docs/adr/002-chat-orchestration.md) explain the choices and constrained tool exposure.
+PostgreSQL is the source of inventory facts. The optional D04 extension uses pgvector for technical notes. D05 adds the dashboard and a reduced inventory benchmark. [ADR 001](docs/adr/001-architecture.md) and [ADR 002](docs/adr/002-chat-orchestration.md) explain the choices and constrained tool exposure.
 
 ## Sessions and reliability
 
@@ -95,7 +103,7 @@ There are no automatic retries. Same-session concurrency/expired sessions use 40
 
 Inventory transactions are read-only. Connection checkout and connection establishment have three-second limits; server statements have a five-second limit. TCP keepalive/user-timeout settings bound detection of lost connections on supported systems, verified on Linux. Telemetry writes use separate transactions with a one-second statement timeout. See [architecture](docs/ARCHITECTURE.md) for details and platform limits.
 
-The app is intended for local demonstration: all published ports bind to localhost, with no user-account authentication or multi-tenant isolation. Natural-language support is conservative: strict inequalities, multi-model comparisons, ambiguous requests or unsupported workloads may require clarification. Technical recommendations remain outside the MVP.
+The app is intended for local demonstration: all published ports bind to localhost, with no user-account authentication or multi-tenant isolation. Natural-language support is conservative: strict inequalities, multi-model comparisons, ambiguous requests or unsupported workloads may require clarification. The default profile uses SQL. Enable the optional technical corpus for cited workload recommendations.
 
 ## API and telemetry
 
@@ -107,6 +115,8 @@ The app is intended for local demonstration: all published ports bind to localho
 | GET | `/api/v1/gpus/summary` | Overall and per-model counts |
 | GET | `/api/v1/gpus/availability` | Positive quantity and optional model/min_memory_gb |
 | GET | `/api/v1/telemetry/runs/{run_id}` | Persisted execution metadata; 404 absent / 503 unavailable |
+| GET | `/api/v1/metrics/overview?hours=24` | Interactive chat aggregates for a 1–720 hour window |
+| GET | `/api/v1/evaluations/latest` | Published offline summary or explicit `not_run` state |
 
 ```bash
 curl -s http://localhost:8000/api/v1/chat \
@@ -118,7 +128,7 @@ To follow up, use the returned `session_id` with `{"message":"E três?","session
 
 Inventory evidence includes `simulated: true` and a timezone-aware `queried_at`. Device timestamps record fixture/application changes, not monitoring. Model aliases are case-insensitive; filters intersect; VRAM is per device. `can_allocate` describes a snapshot, not a reservation. No future availability is assumed when `available_from` is null.
 
-Telemetry stores run origin/outcome/error, model stages, validated tool arguments, device IDs and available Ollama counters. It never stores conversation text, prompts, raw provider responses or reasoning. Public chat uses `interactive`; `evaluation` is internal-only. No baseline modes are exposed.
+The execution record response omits the session identifier. Telemetry stores run origin/outcome/error, model stages, validated tool arguments, device IDs and available Ollama counters. It never stores conversation text, prompts, raw provider responses or reasoning. Public chat uses `interactive`; `evaluation` is internal-only. No baseline modes are exposed.
 
 `duration_ms` measures orchestration before persistence and excludes HTTP transport. Provider nanoseconds are converted to `*_duration_ms`. Token totals are null if any corresponding call counter is missing; no model calls means known zero. Rejected proposals are model stages, never executed tools. Storage is best effort: failures log only the run ID without replacing the answer/error; process termination can lose unflushed metadata. There is no automatic retention policy yet.
 
@@ -194,9 +204,10 @@ There is no inventory mutation/reset HTTP endpoint. `docker compose -f compose.y
 
 ## Documentation
 
-- [D03 verification](docs/D03_VALIDATION.md): actual checks, clean setup, artifacts and limits.
-- [Demo and acceptance checklist](docs/DEMO.md): presentation and requirements mapping.
+- [D06 validation](docs/D06_VALIDATION.md) records the release rehearsal. [D03 verification](docs/D03_VALIDATION.md) covers the earlier MVP checks.
+- [Demo and acceptance checklist](docs/DEMO.en.md): presentation and requirements mapping.
 - [Repository guide](docs/REPOSITORY_GUIDE.md): file responsibilities in Portuguese.
 - [Requirements](docs/REQUIREMENTS.md), [architecture](docs/ARCHITECTURE.md), [delivery plan](docs/IMPLEMENTATION_PLAN.md), [UI guidelines](docs/UI_GUIDELINES.md).
 - Historical verification: [D00](docs/D00_VALIDATION.md), [D01](docs/D01_VALIDATION.md), [D02](docs/D02_VALIDATION.md).
-- [Evaluation methodology](docs/EVALUATION.md) and [benchmark template](docs/BENCHMARK.md): comparative experiments remain **not run**.
+- [Evaluation methodology](docs/EVALUATION.md) and [benchmark report](docs/BENCHMARK.md): measured reduced inventory suite and its limitations.
+- [Future improvements](docs/POST_DELIVERY_PLAN.md) tracks the maintenance-filter and evaluation follow-ups.

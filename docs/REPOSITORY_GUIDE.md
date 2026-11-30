@@ -497,3 +497,12 @@ Os relatórios completos, screenshots e scripts auxiliares da verificação fica
 - `backend/app/services/knowledge.py` integra o BGE-M3 e consulta o pgvector. `technical_intent.py` e `technical_chat.py` tratam o roteamento e a resposta com fontes.
 - `frontend/src/Evidence.tsx` mostra fontes técnicas e evidência SQL separadamente. `backend/scripts/smoke_rag.py` executa cenários de desenvolvimento com os serviços reais.
 - [D04_PLAN.md](D04_PLAN.md) descreve comportamento e critérios. O README documenta como indexar e ativar a extensão.
+
+
+## 17. Dashboard e avaliação reduzida
+
+- `frontend/src/Dashboard.tsx` reúne a telemetria interativa, o inventário simulado e o resumo de avaliação. O chat mantém o estado durante a navegação.
+- `backend/app/api/metrics.py` agrega tempos, erros, tokens e ferramentas do PostgreSQL em uma janela de 1 a 720 horas. Cada sessão de leitura vê uma única versão do banco durante a consulta.
+- `backend/app/api/evaluations.py` retorna o resumo empacotado em `backend/app/data/evaluation_summary.json`. Na ausência do arquivo, retorna `not_run`.
+- `evaluation/reduced-v1.json` guarda os casos congelados. `backend/scripts/run_evaluation.py` executa a comparação offline e exporta JSONL, CSV e um resumo JSON.
+- `backend/app/evaluation_scoring.py` calcula os indicadores automáticos. O [relatório](BENCHMARK.md) registra critérios, amostra e limitações.

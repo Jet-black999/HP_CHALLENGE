@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import {
   ArrowUp,
   ArrowUpRight,
@@ -11,6 +11,9 @@ import { RequestFailure, sendMessage } from "./api";
 import Evidence from "./Evidence";
 import { restoreConversation, saveConversation } from "./storage";
 import type { Conversation, Turn } from "./types";
+
+const Dashboard = lazy(() => import("./Dashboard"));
+const dashboardSelected = () => window.location.hash === "#dashboard";
 
 const suggestions = [
   {
@@ -38,6 +41,7 @@ const ended = (t?: Turn) =>
   ["session_unknown", "session_expired"].includes(t?.failure?.code ?? "");
 
 export default function App() {
+  const [dashboard, setDashboard] = useState(dashboardSelected);
   const [conversation, setConversation] =
     useState<Conversation>(restoreConversation);
   const [input, setInput] = useState("");
@@ -58,6 +62,11 @@ export default function App() {
   const message = input.trim();
 
   useEffect(() => {
+    const syncView = () => setDashboard(dashboardSelected());
+    window.addEventListener("hashchange", syncView);
+    return () => window.removeEventListener("hashchange", syncView);
+  }, []);
+  useEffect(() => {
     if (wasPending.current && !pending) inputRef.current?.focus();
     wasPending.current = pending;
   }, [pending]);
@@ -70,9 +79,9 @@ export default function App() {
     return () => clearInterval(timer);
   }, [last?.failure?.retryAt]);
   useEffect(() => {
-    if (turns.length)
+    if (!dashboard && turns.length)
       bottomRef.current?.scrollIntoView?.({ behavior: "smooth", block: "end" });
-  }, [turns]);
+  }, [dashboard, turns]);
 
   async function send(question: string, retryId?: string) {
     question = question.trim();
@@ -133,14 +142,15 @@ export default function App() {
 
   return (
     <div className="app-shell">
-      <a className="skip-link" href="#message">
-        Skip to message
+      <a className="skip-link" href={dashboard ? "#dashboard" : "#message"}>
+        {dashboard ? "Skip to dashboard" : "Skip to message"}
       </a>
       <header className="topbar">
         <a
           className="brand"
-          href="#"
+          href="#assistant"
           onClick={(event) => {
+            if (dashboard) return;
             event.preventDefault();
             inputRef.current?.focus();
           }}
@@ -151,9 +161,32 @@ export default function App() {
           </span>{" "}
           gpu-assistant
         </a>
+        <nav className="topbar-nav" aria-label="Views">
+          <a href="#assistant" aria-current={!dashboard ? "page" : undefined}>
+            Assistant
+          </a>
+          <a href="#dashboard" aria-current={dashboard ? "page" : undefined}>
+            Dashboard
+          </a>
+        </nav>
         <span className="simulated-badge">Simulated inventory</span>
       </header>
-      <main className={turns.length ? "workspace has-history" : "workspace"}>
+      {dashboard && (
+        <Suspense
+          fallback={
+            <main id="dashboard" className="dashboard" role="status">
+              Loading dashboard…
+            </main>
+          }
+        >
+          <Dashboard />
+        </Suspense>
+      )}
+      <main
+        id="assistant"
+        className={turns.length ? "workspace has-history" : "workspace"}
+        hidden={dashboard}
+      >
         {!turns.length ? (
           <section className="welcome" aria-labelledby="welcome-title">
             <div className="section-label">

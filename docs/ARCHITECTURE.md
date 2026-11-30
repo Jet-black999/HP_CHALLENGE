@@ -1,6 +1,8 @@
 # Architecture
 
-Modular monolith with FastAPI, Pydantic v2, SQLAlchemy 2-style interfaces, Alembic, PostgreSQL with pgvector extension, local Ollama and a bounded LlamaIndex adapter (ADR 002). Use Python 3.12, Qwen3 4B Instruct configurable, BGE-M3 embeddings (verify dimension 1024 at runtime before storing), Pytest, Pandas/NumPy, React/TS/Vite/Tailwind/Recharts/Lucide. Use exact tested dependency versions/lockfiles. No Redis, Celery, separate vector DB, Go, or multiagent services.
+[Leia em português](ARCHITECTURE.pt-BR.md)
+
+Modular monolith with FastAPI, Pydantic v2, SQLAlchemy 2-style interfaces, Alembic, PostgreSQL with pgvector extension, local Ollama and a bounded LlamaIndex adapter (ADR 002). Use Python 3.12, Qwen3 4B Instruct configurable, BGE-M3 embeddings (verify dimension 1024 at runtime before storing), Pytest, Python's statistics module, React/TS/Vite/Tailwind/Recharts/Lucide. Use exact tested dependency versions/lockfiles. No Redis, Celery, separate vector DB, Go, or multiagent services.
 
 ```mermaid
 flowchart TD
@@ -22,31 +24,30 @@ flowchart TD
 ```
 
 ## Implementation status
-D00 inventory, D01 conversational backend, D02 chat/telemetry and D03 MVP revision are implemented at the workspace root. Commands, results and limitations are recorded in [D00_VALIDATION.md](D00_VALIDATION.md), [D01_VALIDATION.md](D01_VALIDATION.md), [D02_VALIDATION.md](D02_VALIDATION.md) and [D03_VALIDATION.md](D03_VALIDATION.md). The optional D04 extension adds technical retrieval. Comparative evaluation and dashboard remain future deliveries.
+D00 inventory, D01 conversational backend, D02 chat/telemetry and D03 MVP revision are implemented at the workspace root. Commands, results and limitations are recorded in [D00_VALIDATION.md](D00_VALIDATION.md), [D01_VALIDATION.md](D01_VALIDATION.md), [D02_VALIDATION.md](D02_VALIDATION.md) and [D03_VALIDATION.md](D03_VALIDATION.md). The optional D04 extension adds technical retrieval. D05 adds the dashboard and a reduced, offline inventory comparison.
 
-## Repository layout (target, create progressively)
+## Repository layout
 ```
 backend/
-  app/{api,agent,services,repositories,db,schemas,core,knowledge,telemetry}/
+  app/{api,agent,services,repositories,db,schemas,core,data}/
   app/main.py
-  alembic/; tests/; pyproject.toml; Dockerfile
+  alembic/, tests/, scripts/, pyproject.toml, Dockerfile
 frontend/
-  src/{components,pages,lib,types}/
-knowledge/                 # curated public-source notes, not copyrighted PDF copies
-evaluation/               # cases, runner, scoring, export
-docs/; AGENTS.md; README.md; compose.yaml; .env.example; .gitignore
+  src/                  # chat, dashboard, client and styling
+knowledge/              # curated public-source notes
+evaluation/             # versioned cases and measured JSONL/CSV
+docs/, README.md, compose.yaml, compose.ollama.yaml, .env.example
 ```
 Use a small number of modules initially. Keep API -> services -> repositories direction. Agent tools call services, never raw DB or shell. Evaluation can invoke the same agent service with a pinned fixture; don't maintain a second production logic path. Avoid global conversation state; session-specific history is bounded, no reasoning traces or chain-of-thought logged. Session history may be held in memory initially; document reset on restart.
 
 ## Data model
-The application stores inventory, chat telemetry and the D04 technical corpus. Conversation context remains in bounded process memory. Evaluation tables below are planned.
+The application stores inventory, chat telemetry and the D04 technical corpus. Conversation context remains in bounded process memory. The offline runner exports results to files, and the API serves a packaged summary.
 - `gpu_models(id PK, manufacturer, model UNIQUE, memory_gb CHECK >0)`.
 - `gpu_devices(id PK, model_id FK, identifier UNIQUE, status CHECK, available_from TIMESTAMPTZ NULL, updated_at TIMESTAMPTZ)`.
 - `documents(id PK, title, source_url, source_version, checksum, embedding_digest)`.
 - `document_chunks(id PK, document_id FK, content_en, content_pt, models[], topics[], embedding vector(1024))`. Stable chunk IDs come from note and section IDs. Ingestion compares hashes and the embedding digest. The database performs exact cosine search.
 - `chat_runs(run_id UUID PK, session_id NULL, origin, model, started_at TIMESTAMPTZ, duration_ms, status, outcome NULL, error_code NULL, input_tokens NULL, output_tokens NULL)`.
 - `tool_calls` and `llm_calls`: `id PK, run_id FK, sequence, name, duration_ms, status, arguments JSONB NULL, evidence_ids JSONB`, plus nullable `prompt_eval_count`, `eval_count`, `load_duration_ms`, `prompt_eval_duration_ms`, `eval_duration_ms`. Tool rows use validated arguments/device IDs; model rows use interpretation/selection/correction stages and counters. No raw prompts or conversation text.
-- `evaluation_runs(id UUID PK, mode, fixture_version, dataset_version, model_config JSONB, hardware JSONB, started_at)` and `evaluation_results(id PK, evaluation_run_id FK, case_id, repetition, scores JSONB, trace_id NULL, duration_ms, UNIQUE(evaluation_run_id, case_id, repetition))`. Add tables only when needed; migration and integration tests for each.
 
 ## Initial HTTP API
 | Method | Path | Contract |
@@ -59,8 +60,8 @@ The application stores inventory, chat telemetry and the D04 technical corpus. C
 | GET | /api/v1/gpus/availability | Positive quantity plus optional model/min_memory_gb; total, available, can_allocate and eligible identifiers. Implemented in D00. |
 | POST | /api/v1/chat | `{message, session_id?}` -> `{answer, session_id, run_id, evidence[], status}`. Non-streaming MVP; bounded input/history, typed evidence. |
 | GET | /api/v1/telemetry/runs/{run_id} | D02 persisted metadata, 404 missing / 503 unavailable. |
-| GET | /api/v1/metrics/overview | Planned D05: measured operational aggregates with sample size, period, missing fields null. |
-| GET | /api/v1/evaluations/latest | Planned D05: benchmark results by mode/category, or explicit not-run state. |
+| GET | /api/v1/metrics/overview | Interactive PostgreSQL aggregates with sample size, period and nullable token counts. |
+| GET | /api/v1/evaluations/latest | Versioned benchmark aggregates by experiment, or an explicit not-run state. |
 
 Response/error contracts: Pydantic schemas, JSON; 422 malformed inputs, 503 dependency unavailable, 504 timeout, generic 500 with request ID; normal conversational clarification/unknown inventory is not a server error. CORS explicit local origins only, bind localhost by default. Never expose DB credentials or raw error internals.
 
@@ -109,16 +110,16 @@ The React client uses same-origin `/api/v1/chat` through Vite5173 (development) 
 
 A separate SQLTelemetry engine/transaction persists the run and its children atomically. Connection timeout is 3 seconds and each telemetry statement has a 1-second limit. Failure emits a sanitized run-ID warning without masking the answer/error. Ordinary async cancellation records cancelled spans on unwinding; process termination/repeated cancellation can prevent flush. Run totals require all corresponding model counters; no calls yields zero. Rejected requests that reached the validated service are traced; request-body validation failures occur before it and have no run.
 
-`GET /api/v1/telemetry/runs/{run_id}` exposes typed metadata without conversation text. Nginx uses a resolver from its container's `/etc/resolv.conf` and a five-second DNS cache, so API address changes do not require restarting the frontend. Proxy/client read deadlines are 150 seconds; the configured chat deadline stays 120. See [D02 plan](D02_PLAN.md) for scope and [D02 verification](D02_VALIDATION.md) for actual evidence.
+`GET /api/v1/telemetry/runs/{run_id}` exposes typed metadata that omits conversation text and session identifiers. Nginx uses a resolver from its container's `/etc/resolv.conf` and a five-second DNS cache, so API address changes do not require restarting the frontend. Proxy/client read deadlines are 150 seconds; the configured chat deadline stays 120. See [D02 plan](D02_PLAN.md) for scope and [D02 verification](D02_VALIDATION.md) for actual evidence.
 
-D02 frontend file layout is intentionally flat (`App.tsx`, `Evidence.tsx`, `api.ts`, `storage.ts`, `types.ts`, `style.css`); the target component/page directories above can grow when needed. Telemetry remains in `services/telemetry.py`, `schemas/telemetry.py`, `api/telemetry.py` and `db/models.py`, without an extra package.
+D02 frontend file layout is intentionally flat (`App.tsx`, `Evidence.tsx`, `api.ts`, `storage.ts`, `types.ts`, `style.css`); D05 adds `Dashboard.tsx` to that layout. Telemetry remains in `services/telemetry.py`, `schemas/telemetry.py`, `api/telemetry.py` and `db/models.py`, without an extra package.
 
 Proxy configuration references: [Vite server.proxy](https://vite.dev/config/server-options.html#server-proxy) and [Nginx proxy_read_timeout](https://nginx.org/en/docs/http/ngx_http_proxy_module.html#proxy_read_timeout).
 
 
 ## D03 reliability and presentation refinements
 
-The candidate requested a CLI-inspired presentation, following Hack Brasil's restrained monochrome/monospaced direction. Four inventory shortcuts and chat behavior remain; decorative slogans, repeated badges and exposed implementation labels were removed. See [UI guidelines](UI_GUIDELINES.md) and [demo guide](DEMO.md). Runtime guards reject malformed nested device evidence, and error identifiers remain expandable.
+The candidate requested a CLI-inspired presentation, following Hack Brasil's restrained monochrome/monospaced direction. Four inventory shortcuts and chat behavior remain; decorative slogans, repeated badges and exposed implementation labels were removed. See [UI guidelines](UI_GUIDELINES.md) and [demo guide](DEMO.en.md). Runtime guards reject malformed nested device evidence, and error identifiers remain expandable.
 
 SQLAlchemy pool checkout and libpq connection establishment are limited to three seconds. Client-side TCP keepalives use idle2s/interval1s/count2 and `tcp_user_timeout=3000ms` to detect lost established connections on supported systems. The API Compose service also uses resolver options `timeout:1`, `attempts:1`, `ndots:0`; connection timeout alone does not adequately bound missing-service DNS lookups in the tested rootless network. These network controls complement, rather than replace, the PostgreSQL statement timeout. Verified behavior and limits are recorded in D03_VALIDATION.md.
 
@@ -138,3 +139,9 @@ The chat routes explicit technical signals before the inventory interpreter. Inv
 The existing chat response includes a new discriminator value, `search_technical_docs`, with a source of `technical_corpus`. The frontend accepts both evidence types and hides details until opened. The RAG stages log durations and source IDs through the existing telemetry. Raw questions and excerpts are excluded from persisted telemetry. The flag starts disabled. A technical outage can leave verified SQL facts available in a mixed response.
 
 The initial scope covers the curated topics and one workload per question. Mixed answers support one named GPU or an inclusive per-device VRAM minimum for a broad candidate search. Exact eligibility for a model or runtime configuration needs further evidence. Unknown model, unsupported filters and missing workload constraints can trigger clarification or abstention. Approximate indexing and comparative benchmark results stay outside D04.
+
+## D05 dashboard and offline evaluation
+
+The dashboard queries `/api/v1/gpus/summary`, `/api/v1/gpus/devices` and interactive aggregates from `/api/v1/metrics/overview`. PostgreSQL aggregates a window of 1 to 720 hours. The summary includes the number of runs, errors, cancellations, mean, P95, reported tokens and tool counts. Input and output token coverage are reported separately.
+
+The offline runner compares the four modes on a fixed fixture. It invokes the production chat service in process for the tool modes and writes its traces to offline artifacts. `/api/v1/evaluations/latest` serves the validated packaged summary or reports `not_run` when the file is absent. See the [methodology](EVALUATION.md) and [measured results](BENCHMARK.md).

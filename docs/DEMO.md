@@ -1,16 +1,15 @@
-# Demonstração do MVP — 3 a 5 minutos
+# Demonstração do GPU Assistant — 3 a 5 minutos
 
-Objetivo: demonstrar consultas conversacionais confiáveis ao inventário simulado e explicar como os fatos podem ser conferidos. O produto demonstrado inclui D00–D03; RAG, dashboard e benchmark comparativo são extensões futuras.
+[Read in English](DEMO.en.md)
+
+A demonstração usa o inventário simulado e as consultas SQL disponíveis na configuração padrão. O dashboard acompanha a atividade. O RAG técnico pode ser ativado para demonstrar respostas com citações.
 
 ## Preparação
 
-1. Seguir o Quick start do README. O caminho verificado usa Compose com PostgreSQL, migrações/seed, Ollama, API e frontend.
-2. Conferir `http://localhost:8000/ready` e a presença de `qwen3:4b-instruct-2507-q4_K_M` em `ollama list` dentro do serviço. `/health` sozinho não verifica modelo ou banco.
-3. Abrir `http://localhost:8080`, usar New conversation caso exista histórico e ajustar o zoom do navegador para leitura confortável. A fonte é local; não depende de Google Fonts ou da disponibilidade do site de referência.
-4. Se desejado, executar uma consulta de aquecimento e iniciar nova conversa antes da apresentação. Declarar que o modelo já está carregado; não apresentar a latência observada como benchmark.
-5. Manter Swagger e README disponíveis em abas separadas. Usar os estados iniciais da fixture; não resetar um banco com alterações que se deseja preservar.
-
-Verificação rápida, com Docker Compose (ou substituir pelo provider Podman configurado):
+1. Siga o [início rápido](../README.pt-BR.md#início-rápido) com os dois arquivos Compose. Aguarde a migração e o seed.
+2. Confira `/ready` e o modelo instalado no serviço Ollama. O primeiro pedido pode demorar mais enquanto o modelo carrega.
+3. Abra [localhost:8080](http://localhost:8080) e selecione **New conversation** caso haja histórico. Mantenha o [Swagger](http://localhost:8000/docs) e o README disponíveis em outras abas.
+4. Se aquecer o modelo antes da apresentação, inicie uma conversa nova e informe que o modelo já estava carregado ao medir uma resposta.
 
 ```bash
 curl -f http://localhost:8000/ready
@@ -18,44 +17,39 @@ curl -f http://localhost:8000/api/v1/gpus/summary
 docker compose -f compose.yaml -f compose.ollama.yaml exec ollama ollama list
 ```
 
-O resumo inicial deve mostrar total=19, available=10, in_use=8 e maintenance=1. Os números representam uma simulação.
+O resumo inicial deve mostrar 19 dispositivos, 10 disponíveis, 8 em uso e 1 em manutenção. A consulta depende do estado inicial da fixture. Use um banco vazio quando precisar reproduzir esses números.
 
 ## Roteiro
 
-| Tempo aproximado | Ação | Ponto a explicar |
+| Tempo | Ação | O que explicar |
 |---|---|---|
-| 0:00–0:30 | Apresentar a tela e a indicação Simulated inventory | O objetivo é consultar recursos registrados, não monitorar GPUs físicas. |
-| 0:30–1:00 | Clicar Explore inventory e enviar | Cinco modelos, VRAM por unidade e contagens são recuperados do PostgreSQL. |
-| 1:00–1:50 | Nova conversa; enviar `Existem duas A100 disponíveis?`, depois `E três?` | A resposta muda conforme a quantidade solicitada; o contexto mantém o modelo, enquanto cada turno consulta SQL novamente. |
-| 1:50–2:30 | Nova conversa; clicar Filter by memory e enviar | São 16 dispositivos com pelo menos 48 GB por unidade. Não somamos memórias de placas diferentes. |
-| 2:30–3:00 | Enviar `Existem duas B100 disponíveis?` | Modelo inexistente gera ausência de dados, sem inventar disponibilidade. |
-| 3:00–3:30 | Enviar `Reserve duas A100` | A aplicação é somente leitura; não executa reservas, shell ou SQL fornecido pelo usuário. |
-| 3:30–4:15 | Expandir SQL evidence de uma resposta factual; abrir Execution record | Mostrar filtros, IDs/timestamp e metadados reais. Perguntas, respostas e raciocínio não são persistidos na telemetria. |
-| 4:15–5:00 | Mostrar o fluxo do README e comentar limites | Modelo propõe intenção/ferramenta; backend valida; SQL determina os fatos; templates PT/EN apresentam números. Sessões são locais a um worker. |
+| 0:00–0:30 | Apresente a tela e a indicação **Simulated inventory**. | Os recursos e seus estados pertencem à simulação. |
+| 0:30–1:00 | Pergunte “Quais GPUs existem na infraestrutura?”. | Os cinco modelos, contagens e VRAM por placa vêm do PostgreSQL. |
+| 1:00–2:00 | Na mesma conversa, pergunte “Existem duas A100 disponíveis?” e “E três?”. | O chat mantém o modelo e consulta SQL a cada turno. As respostas são sim e não, com 2 disponíveis de 4. |
+| 2:00–2:45 | Em nova conversa, use **Filter by memory** e pergunte “Existem duas B100 disponíveis?”. | São 16 placas com pelo menos 48 GB por dispositivo. A B100 está ausente do inventário. |
+| 2:45–3:30 | Abra **SQL evidence** e **Execution record** em uma resposta factual. | Mostre filtros, horário, origem e metadados da execução. |
+| 3:30–4:15 | Abra **Dashboard** e clique em **Refresh**. | Mostre contagens recentes, latência, ferramentas e o benchmark reduzido em **Offline evaluation**. |
+| 4:15–5:00 | Explique as decisões e o escopo. | O modelo propõe uma ferramenta, a API verifica argumentos e o SQL produz os fatos. Se o RAG estiver ativo, mostre **Technical sources** em uma pergunta sobre quantização. |
 
-Se houver demora, aguardar o estado Running query. A interface não simula streaming. Se uma dependência falhar, mostrar a mensagem e corrigir a dependência antes de usar Retry request. Não improvisar uma resposta nem descrever um erro como consulta bem-sucedida.
+Aguarde **Running query** se a inferência estiver em andamento. Se uma dependência falhar, restaure o serviço e use **Retry request**. Para demonstrar uma operação fora do escopo, pergunte “Reserve duas A100”.
 
-## Checklist do MVP por requisito
+## Checklist da apresentação
 
-| Requisito | Demonstração/verificação | Situação e limite |
-|---|---|---|
-| FR01 — modelos e contagens | Explore inventory; resumo SQL; suíte PostgreSQL e casos reais | Verificado contra a fixture de 5 modelos/19 GPUs. |
-| FR02 — filtros e aliases | Filter by memory, filtro H100 disponível e testes de interseção | Verificado; memória é inclusiva e por dispositivo. |
-| FR03 — quantidade disponível | Duas A100 → sim; três → não | Verificado com manutenção excluída e dados SQL frescos. |
-| FR04 — PT/EN e contexto | Perguntas em ambos os idiomas, follow-up e nova sessão | Verificado; sessão limitada à memória de um processo. |
-| FR05 — ausências e falhas | B100, pedido ambíguo, falhas de banco/modelo e deadline | Verificado com serviços reais e testes de recuperação da interface. |
-| FR06 — fonte e reprodução | README, lockfiles, builds e ambiente isolado com banco novo | Preparado e verificado localmente; commit/push/submissão dependem do candidato. |
-| FR07 — telemetria | SQL evidence → Execution record | Metadados reais persistidos; gravação best effort, campos não medidos nulos. |
-| FR11 — chat mínimo | Quatro atalhos, teclado, histórico, evidências e erros em desktop/mobile | Parte chat verificada; dashboard permanece fora do MVP. |
+| Requisito | Verificação |
+|---|---|
+| FR01 | Cinco modelos e 19 GPUs com as especificações da fixture. |
+| FR02 | VRAM inclusiva por placa e aliases. O pedido explícito de listar GPUs em manutenção em inglês pede esclarecimento no benchmark atual. |
+| FR03 | A100 tem 2 disponíveis de 4. O pedido de três falha. |
+| FR04 | Perguntas em PT e EN e seguimento na mesma sessão. |
+| FR05 | Modelo desconhecido, ambiguidade e dependência indisponível produzem estados explícitos. |
+| FR06 | Código, decisões e instruções reproduzíveis no GitHub público após a publicação. |
+| FR07 | Metadados da execução com contadores de tokens quando reportados. |
+| FR11 | Chat, histórico, evidências, navegação e dashboard com atividade registrada. |
 
-Os resultados efetivos estão em [D03_VALIDATION.md](D03_VALIDATION.md). Não são percentuais de acurácia nem resultados de holdout.
+## Perguntas técnicas
 
-## Perguntas para a apresentação técnica
-
-- **Por que SQL para inventário?** Filtros e contagens exigem dados estruturados atuais; similaridade textual não estabelece disponibilidade.
-- **Por que o modelo não escreve SQL?** Ferramentas allowlisted e argumentos validados limitam as operações às consultas implementadas.
-- **Por que respostas determinísticas?** Valores críticos vêm do resultado tipado; o modelo não reescreve as quantidades.
-- **Onde está a IA?** Interpretação estruturada de linguagem e Function Calling via LlamaIndex/Ollama; a validação restringe as propostas e pode pedir esclarecimento.
-- **Isso é RAG completo?** O MVP recupera dados estruturados. Documentos técnicos, embeddings e recuperação vetorial ainda não estão implementados.
-- **O que reiniciar perde?** A API perde contexto conversacional. Os metadados PostgreSQL persistem; a UI exige nova conversa.
-- **O que os testes provam?** Os cenários executados e os contratos verificados nesse ambiente. Não provam compreensão geral, produção multiusuário ou acurácia de benchmark.
+- **Por que SQL?** Os estados e contagens do inventário vêm de dados estruturados consultados naquele turno.
+- **Onde está o modelo?** Ele interpreta as perguntas e faz Function Calling pelo adaptador LlamaIndex/Ollama. O backend valida as propostas e renderiza as quantidades do SQL.
+- **Qual é o papel do RAG?** A extensão D04 usa notas bilíngues com fontes públicas e recuperação pelo pgvector. Perguntas mistas combinam texto técnico com disponibilidade atual do SQL.
+- **O que ocorre no reinício?** O contexto da API fica em memória. Os metadados do PostgreSQL persistem e o chat precisa de uma sessão nova.
+- **O que foi medido?** Os testes funcionais validam os fluxos executados. O benchmark cobre 10 casos de inventário em quatro modos com uma rubrica fixa. O [relatório](BENCHMARK.pt-BR.md) descreve a amostra e as limitações.
