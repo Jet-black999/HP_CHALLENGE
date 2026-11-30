@@ -25,6 +25,18 @@ Captura de uma execução local com PostgreSQL e Ollama. A [captura do dashboard
 
 Use Docker com Compose v2 ou Podman com um provedor Compose configurado. A primeira execução precisa de internet para baixar imagens, dependências e modelos. Os pesos do Qwen3 ocupam cerca de 2,5 GB. A verificação local usou Podman rootless e inferência em CPU Intel Core i5-12500H com 16 GB de RAM.
 
+### Inicialização em um comando (opcional)
+
+Com Bash e curl instalados, rode o comando abaixo na raiz do repositório.
+
+```bash
+bash scripts/quickstart.sh
+```
+
+Para Podman, use `bash scripts/quickstart.sh --podman`. O script preserva um `.env` existente, sobe os serviços, baixa o modelo de chat configurado quando necessário e exibe os links do chat e do Dashboard. Envie uma pergunta no chat para confirmar a inferência. Para testar a recuperação de fontes técnicas, siga a [configuração opcional de RAG](#ative-o-rag-técnico).
+
+### Inicialização manual
+
 Na raiz de um checkout novo:
 
 ```bash

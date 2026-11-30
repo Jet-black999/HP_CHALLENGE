@@ -25,6 +25,18 @@ Captured from a local run with PostgreSQL and Ollama. The [dashboard screenshot]
 
 Use Docker with Compose v2, or Podman with a configured Compose provider. The first start requires internet access for images, dependencies and models. The Qwen3 weights occupy about 2.5 GB. Local verification used rootless Podman and CPU inference on an Intel Core i5-12500H with 16 GB RAM.
 
+### One-command setup (optional)
+
+With Bash and curl installed, run the following command from the repository root.
+
+```bash
+bash scripts/quickstart.sh
+```
+
+For Podman, use `bash scripts/quickstart.sh --podman`. The script keeps an existing `.env`, starts the stack, downloads the configured chat model if needed and prints the chat and Dashboard links. Ask a question after opening the chat to verify inference. To enable technical retrieval, follow the optional [RAG setup](#enable-technical-rag).
+
+### Manual setup
+
 From the repository root, on a fresh checkout:
 
 ```bash
